@@ -1,0 +1,27 @@
+{
+  "environment": "synthetic-only",
+  "clock": "2027-01-03T08:00:00Z",
+  "providers": {
+    "otp": ["accepted", "expired", "rate_limited", "unavailable"],
+    "fcm": ["sent", "permission_denied", "unregistered", "timeout"],
+    "sms": ["accepted", "delivered", "failed", "unknown"],
+    "images": ["ready", "wrong_kind", "too_large", "expired_link"],
+    "map": ["satellite", "tiles_unavailable", "location_denied"],
+    "vandar": ["verified", "pending", "wrong_amount", "duplicate", "timeout_after_verify"],
+    "zarinpal": ["verified", "pending", "wrong_amount", "duplicate", "timeout_after_verify"]
+  },
+  "cases": [
+    {"given":"business=2, unpublished","expect":"private preview only"},
+    {"given":"business=1, calendarOpen=false","expect":"public profile with both new paths closed"},
+    {"given":"only active form, services=[]","expect":"no services tab, custom request enabled"},
+    {"given":"grant.end=2027-01-14T00:00:00Z","now":"2027-01-20T23:59:59Z","expect":"grace"},
+    {"given":"grant.end=2027-01-14T00:00:00Z","now":"2027-01-21T00:00:00Z","expect":"public page unavailable, existing appointments retained"},
+    {"given":"customer=2, proposal=1","now":"2027-01-04T09:00:00Z","expect":"QUOTE_EXPIRED"},
+    {"given":"booking=2, actor=2","expect":"edit existing review, no second review"},
+    {"given":"owner=3, booking=1","expect":"no disclosure"},
+    {"given":"payment=checking","expect":"no retry charge, status inquiry only"},
+    {"given":"page suspended and renewal successful","expect":"grant recorded, suspension retained"},
+    {"given":"word=کار, sample=کارگاه","expect":"allow"},
+    {"given":"sequence=کار, sample=کارگاه","expect":"block"}
+  ]
+}

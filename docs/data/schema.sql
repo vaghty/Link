@@ -40,4 +40,15 @@ CREATE TABLE commands(actor bigint REFERENCES accounts,scope text,key uuid,input
 CREATE TABLE outbox(id uuid PRIMARY KEY,topic text NOT NULL,entity text NOT NULL,payload jsonb NOT NULL,due timestamptz NOT NULL DEFAULT now(),lease_until timestamptz,done_at timestamptz);
 CREATE INDEX queue ON outbox(due) WHERE done_at IS NULL;
 CREATE TABLE deliveries(event uuid REFERENCES outbox,recipient bigint REFERENCES accounts,channel text,target text,state text NOT NULL,tries int NOT NULL DEFAULT 0,seen_at timestamptz,PRIMARY KEY(event,recipient,channel,target));
+-- URL identifiers must resolve to one row, even across tenants.
+CREATE UNIQUE INDEX specialist_key ON specialists(id);
+CREATE UNIQUE INDEX booking_key ON bookings(id);
+CREATE UNIQUE INDEX request_key ON requests(id);
+CREATE UNIQUE INDEX proposal_key ON proposals(id);
+CREATE UNIQUE INDEX media_key ON media(id);
+ALTER TABLE businesses ADD COLUMN avatar uuid, ADD FOREIGN KEY (id,avatar) REFERENCES media(bid,id);
+ALTER TABLE services ADD COLUMN image uuid, ADD FOREIGN KEY (bid,image) REFERENCES media(bid,id);
+ALTER TABLE specialists ADD COLUMN schedule_version int NOT NULL DEFAULT 1;
+ALTER TABLE rules ADD COLUMN original_text text;
+ALTER TABLE reviews ADD COLUMN report_reason text;
 COMMIT;

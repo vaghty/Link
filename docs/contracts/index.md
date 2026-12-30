@@ -7,11 +7,13 @@
 | user | `DELETE /session` | - | Ack | خروج و قطع پوش همین نشست |
 | public | `GET /pages/{slug}` | - | PublicPage | دریافت صفحه منتشرشده و مسیرهای مجاز |
 | public | `GET /pages/{slug}/posts` | - | Post[] | فقط پست‌های عمومی |
-| public | `GET /pages/{slug}/reviews` | - | Review[] | فقط نظرات قابل نمایش |
+| public | `GET /pages/{slug}/reviews` | - | PublicReview[] | فقط نظرات قابل نمایش |
 | public | `GET /pages/{slug}/slots?service:n,sid:n,day:d` | - | Slot[] | زمان‌های آزاد برای کل مدت خدمت |
 | public | `GET /tariffs` | - | Tariff[] | دو تعرفه جاری |
 | user | `POST /businesses` | NewBusiness | Business | ساخت پیش‌نویس و متخصص پیش‌فرض |
 | owner | `GET /owner/{bid}` | - | Business | مشاهده پیش‌نویس و وضعیت |
+| owner | `GET /owner/{bid}/availability?day:d,minutes:n` | - | Slot[] | زمان‌های قابل پیشنهاد مالک برای خدمت اختصاصی |
+| party | `GET /bookings/{booking}/availability?day:d` | - | Slot[] | انتخاب زمان جایگزین با مدت همان نوبت |
 | owner | `GET /owner/{bid}/preview` | - | PublicPage | پیش‌نمایش خصوصی بدون کش |
 | owner | `PUT /owner/{bid}/profile` | Profile | Business | ذخیره اطلاعات و پین |
 | owner | `PUT /owner/{bid}/publication` | Publication | Business | بررسی شروط انتشار یا بستن تقویم |

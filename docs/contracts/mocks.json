@@ -27,8 +27,10 @@
   "get_pages_slug": {
     "request": null,
     "response": {
+      "sid": 1,
       "business": {
         "bid": 1,
+        "sid": 1,
         "name": "استودیو آوا",
         "slug": "ava",
         "category": "salon",
@@ -37,10 +39,7 @@
         "calendarOpen": true
       },
       "profile": {
-        "version": 1,
-        "address": "تهران، نشانی نمونه",
-        "lat": 35.72,
-        "lon": 51.4
+        "version": 1
       },
       "services": [
         {
@@ -71,7 +70,6 @@
     "request": null,
     "response": [
       {
-        "booking": 1,
         "stars": 5
       }
     ]
@@ -93,6 +91,11 @@
         "term": "month",
         "version": 1,
         "rial": 9900000
+      },
+      {
+        "term": "year",
+        "version": 1,
+        "rial": 60000000
       }
     ]
   },
@@ -104,6 +107,7 @@
     },
     "response": {
       "bid": 1,
+      "sid": 1,
       "name": "استودیو آوا",
       "slug": "ava",
       "category": "salon",
@@ -116,6 +120,7 @@
     "request": null,
     "response": {
       "bid": 1,
+      "sid": 1,
       "name": "استودیو آوا",
       "slug": "ava",
       "category": "salon",
@@ -124,11 +129,33 @@
       "calendarOpen": true
     }
   },
+  "get_owner_bid_availability": {
+    "request": null,
+    "response": [
+      {
+        "start": "2027-01-03T12:30:00Z",
+        "end": "2027-01-03T13:15:00Z",
+        "sid": 1
+      }
+    ]
+  },
+  "get_bookings_booking_availability": {
+    "request": null,
+    "response": [
+      {
+        "start": "2027-01-03T12:30:00Z",
+        "end": "2027-01-03T13:15:00Z",
+        "sid": 1
+      }
+    ]
+  },
   "get_owner_bid_preview": {
     "request": null,
     "response": {
+      "sid": 1,
       "business": {
         "bid": 1,
+        "sid": 1,
         "name": "استودیو آوا",
         "slug": "ava",
         "category": "salon",
@@ -137,10 +164,7 @@
         "calendarOpen": true
       },
       "profile": {
-        "version": 1,
-        "address": "تهران، نشانی نمونه",
-        "lat": 35.72,
-        "lon": 51.4
+        "version": 1
       },
       "services": [
         {
@@ -159,13 +183,11 @@
   },
   "put_owner_bid_profile": {
     "request": {
-      "version": 1,
-      "address": "تهران، نشانی نمونه",
-      "lat": 35.72,
-      "lon": 51.4
+      "version": 1
     },
     "response": {
       "bid": 1,
+      "sid": 1,
       "name": "استودیو آوا",
       "slug": "ava",
       "category": "salon",
@@ -182,6 +204,7 @@
     },
     "response": {
       "bid": 1,
+      "sid": 1,
       "name": "استودیو آوا",
       "slug": "ava",
       "category": "salon",
@@ -253,14 +276,7 @@
           ]
         }
       ],
-      "exceptions": [
-        {
-          "day": "sat",
-          "windows": [
-            "09:00-17:00"
-          ]
-        }
-      ],
+      "exceptions": [],
       "version": 1
     }
   },
@@ -275,14 +291,7 @@
           ]
         }
       ],
-      "exceptions": [
-        {
-          "day": "sat",
-          "windows": [
-            "09:00-17:00"
-          ]
-        }
-      ],
+      "exceptions": [],
       "version": 1
     },
     "response": {
@@ -295,14 +304,7 @@
           ]
         }
       ],
-      "exceptions": [
-        {
-          "day": "sat",
-          "windows": [
-            "09:00-17:00"
-          ]
-        }
-      ],
+      "exceptions": [],
       "version": 1
     }
   },
@@ -774,6 +776,7 @@
     "response": [
       {
         "bid": 1,
+        "sid": 1,
         "name": "استودیو آوا",
         "slug": "ava",
         "category": "salon",
@@ -790,6 +793,7 @@
     },
     "response": {
       "bid": 1,
+      "sid": 1,
       "name": "استودیو آوا",
       "slug": "ava",
       "category": "salon",
@@ -800,13 +804,11 @@
   },
   "put_admin_businesses_bid_profile": {
     "request": {
-      "version": 1,
-      "address": "تهران، نشانی نمونه",
-      "lat": 35.72,
-      "lon": 51.4
+      "version": 1
     },
     "response": {
       "bid": 1,
+      "sid": 1,
       "name": "استودیو آوا",
       "slug": "ava",
       "category": "salon",
