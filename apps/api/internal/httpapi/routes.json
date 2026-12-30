@@ -1,0 +1,1911 @@
+{
+  "delete_bookings_booking_review": {
+    "body": false,
+    "method": "DELETE",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings/{booking}/review",
+    "role": "customer"
+  },
+  "delete_devices_device": {
+    "body": false,
+    "method": "DELETE",
+    "params": [
+      {
+        "in": "path",
+        "name": "device",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/devices/{device}",
+    "role": "user"
+  },
+  "delete_owner_bid_posts_post": {
+    "body": false,
+    "method": "DELETE",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "post",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/posts/{post}",
+    "role": "owner"
+  },
+  "delete_session": {
+    "body": false,
+    "method": "DELETE",
+    "params": [
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/session",
+    "role": "user"
+  },
+  "get_admin_audit": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "query",
+        "name": "q",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "status",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/audit",
+    "role": "admin"
+  },
+  "get_admin_businesses": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "query",
+        "name": "q",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "status",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/businesses",
+    "role": "admin"
+  },
+  "get_admin_businesses_bid_form": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/admin/businesses/{bid}/form",
+    "role": "admin"
+  },
+  "get_admin_orders": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "query",
+        "name": "q",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "status",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/orders",
+    "role": "admin"
+  },
+  "get_admin_reports": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "query",
+        "name": "q",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "status",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/reports",
+    "role": "admin"
+  },
+  "get_admin_rules": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "query",
+        "name": "q",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "status",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/rules",
+    "role": "admin"
+  },
+  "get_admin_services": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "query",
+        "name": "q",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "status",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/services",
+    "role": "admin"
+  },
+  "get_bookings": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings",
+    "role": "customer"
+  },
+  "get_bookings_booking": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/bookings/{booking}",
+    "role": "party"
+  },
+  "get_bookings_booking_availability": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "day",
+        "required": true,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings/{booking}/availability",
+    "role": "party"
+  },
+  "get_media_media": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "media",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/media/{media}",
+    "role": "user"
+  },
+  "get_notifications": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/notifications",
+    "role": "user"
+  },
+  "get_orders_order": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "order",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/orders/{order}",
+    "role": "owner"
+  },
+  "get_owner_bid": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/owner/{bid}",
+    "role": "owner"
+  },
+  "get_owner_bid_availability": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "day",
+        "required": true,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "minutes",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/availability",
+    "role": "owner"
+  },
+  "get_owner_bid_bookings": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "day",
+        "required": true,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/bookings",
+    "role": "owner"
+  },
+  "get_owner_bid_form": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/form",
+    "role": "owner"
+  },
+  "get_owner_bid_posts": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/posts",
+    "role": "owner"
+  },
+  "get_owner_bid_preview": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/preview",
+    "role": "owner"
+  },
+  "get_owner_bid_requests": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/requests",
+    "role": "owner"
+  },
+  "get_owner_bid_schedule": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/schedule",
+    "role": "owner"
+  },
+  "get_owner_bid_services": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/services",
+    "role": "owner"
+  },
+  "get_owner_bid_subscription": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/subscription",
+    "role": "owner"
+  },
+  "get_pages_slug": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "slug",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/pages/{slug}",
+    "role": "public"
+  },
+  "get_pages_slug_posts": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "slug",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/pages/{slug}/posts",
+    "role": "public"
+  },
+  "get_pages_slug_reviews": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "slug",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/pages/{slug}/reviews",
+    "role": "public"
+  },
+  "get_pages_slug_slots": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "slug",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "query",
+        "name": "service",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "sid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "query",
+        "name": "day",
+        "required": true,
+        "schema": {
+          "format": "date",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/pages/{slug}/slots",
+    "role": "public"
+  },
+  "get_proposals_proposal": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "proposal",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/proposals/{proposal}",
+    "role": "party"
+  },
+  "get_requests": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/requests",
+    "role": "customer"
+  },
+  "get_requests_request": {
+    "body": false,
+    "method": "GET",
+    "params": [
+      {
+        "in": "path",
+        "name": "request",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      }
+    ],
+    "path": "/requests/{request}",
+    "role": "party"
+  },
+  "get_tariffs": {
+    "body": false,
+    "method": "GET",
+    "params": [],
+    "path": "/tariffs",
+    "role": "public"
+  },
+  "post_admin_orders_order_check": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "order",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/orders/{order}/check",
+    "role": "admin"
+  },
+  "post_admin_rules": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "header",
+        "name": "X-Change-Reason",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/rules",
+    "role": "admin"
+  },
+  "post_admin_rules_test": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/rules/test",
+    "role": "admin"
+  },
+  "post_bookings": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings",
+    "role": "customer"
+  },
+  "post_bookings_booking_cancel": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings/{booking}/cancel",
+    "role": "party"
+  },
+  "post_bookings_booking_moves": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings/{booking}/moves",
+    "role": "party"
+  },
+  "post_bookings_booking_outcome": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings/{booking}/outcome",
+    "role": "owner"
+  },
+  "post_bookings_booking_report": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings/{booking}/report",
+    "role": "owner"
+  },
+  "post_businesses": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/businesses",
+    "role": "user"
+  },
+  "post_media": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/media",
+    "role": "user"
+  },
+  "post_media_media_finish": {
+    "body": false,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "media",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/media/{media}/finish",
+    "role": "user"
+  },
+  "post_notifications_event_seen": {
+    "body": false,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "event",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/notifications/{event}/seen",
+    "role": "user"
+  },
+  "post_orders": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/orders",
+    "role": "owner"
+  },
+  "post_orders_order_check": {
+    "body": false,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "order",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/orders/{order}/check",
+    "role": "owner"
+  },
+  "post_otp": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/otp",
+    "role": "public"
+  },
+  "post_owner_bid_posts": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/posts",
+    "role": "owner"
+  },
+  "post_owner_bid_services": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/services",
+    "role": "owner"
+  },
+  "post_proposals_proposal_decision": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "proposal",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/proposals/{proposal}/decision",
+    "role": "party"
+  },
+  "post_requests": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/requests",
+    "role": "customer"
+  },
+  "post_requests_request_decline": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "request",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/requests/{request}/decline",
+    "role": "owner"
+  },
+  "post_requests_request_quotes": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "request",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/requests/{request}/quotes",
+    "role": "owner"
+  },
+  "post_requests_request_withdraw": {
+    "body": false,
+    "method": "POST",
+    "params": [
+      {
+        "in": "path",
+        "name": "request",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/requests/{request}/withdraw",
+    "role": "customer"
+  },
+  "post_verify": {
+    "body": true,
+    "method": "POST",
+    "params": [
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/verify",
+    "role": "public"
+  },
+  "put_admin_businesses_bid": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/businesses/{bid}",
+    "role": "admin"
+  },
+  "put_admin_businesses_bid_profile": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "X-Change-Reason",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/businesses/{bid}/profile",
+    "role": "admin"
+  },
+  "put_admin_businesses_bid_services_service": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "service",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "X-Change-Reason",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/businesses/{bid}/services/{service}",
+    "role": "admin"
+  },
+  "put_admin_prices_term": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "term",
+        "required": true,
+        "schema": {
+          "enum": [
+            "month",
+            "year"
+          ],
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/prices/{term}",
+    "role": "admin"
+  },
+  "put_admin_reports_booking": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/reports/{booking}",
+    "role": "admin"
+  },
+  "put_admin_rules_rule": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "rule",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "X-Change-Reason",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/admin/rules/{rule}",
+    "role": "admin"
+  },
+  "put_bookings_booking_reply": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings/{booking}/reply",
+    "role": "owner"
+  },
+  "put_bookings_booking_review": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "booking",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/bookings/{booking}/review",
+    "role": "customer"
+  },
+  "put_devices_device": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "device",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/devices/{device}",
+    "role": "user"
+  },
+  "put_owner_bid_form": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/form",
+    "role": "owner"
+  },
+  "put_owner_bid_posts_post": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "post",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/posts/{post}",
+    "role": "owner"
+  },
+  "put_owner_bid_profile": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/profile",
+    "role": "owner"
+  },
+  "put_owner_bid_publication": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/publication",
+    "role": "owner"
+  },
+  "put_owner_bid_schedule": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/schedule",
+    "role": "owner"
+  },
+  "put_owner_bid_services_service": {
+    "body": true,
+    "method": "PUT",
+    "params": [
+      {
+        "in": "path",
+        "name": "bid",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "path",
+        "name": "service",
+        "required": true,
+        "schema": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      {
+        "in": "header",
+        "name": "If-Match",
+        "required": true,
+        "schema": {
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    ],
+    "path": "/owner/{bid}/services/{service}",
+    "role": "owner"
+  }
+}

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Vaghty Link
-  version: 1.1.0
+  version: 1.2.0
 servers:
 - url: /v1
 paths:
@@ -4337,6 +4337,8 @@ components:
     Service:
       type: object
       properties:
+        description: {"type": "string", "minLength": 1}
+        image: {"type": "string", "format": "uuid"}
         service:
           type: integer
           minimum: 1
@@ -4417,6 +4419,7 @@ components:
     Booking:
       type: object
       properties:
+        businessName: {"type": "string", "minLength": 1}
         booking:
           type: integer
           minimum: 1
@@ -4510,6 +4513,8 @@ components:
     Question:
       type: object
       properties:
+        minimum: {"type": "number"}
+        maximum: {"type": "number"}
         key:
           type: string
           minLength: 1
@@ -4544,7 +4549,7 @@ components:
       properties:
         version:
           type: integer
-          minimum: 1
+          minimum: 0
         questions:
           type: array
           items:
@@ -4581,6 +4586,10 @@ components:
     Request:
       type: object
       properties:
+        reason: {"type": "string", "minLength": 1}
+        businessName: {"type": "string", "minLength": 1}
+        questions: {"type": "array", "items": {"$ref": "#/components/schemas/Question"}}
+        createdAt: {"type": "string", "format": "date-time"}
         request:
           type: integer
           minimum: 1
@@ -4642,6 +4651,7 @@ components:
     Proposal:
       type: object
       properties:
+        mine: {"type": "boolean"}
         proposal:
           type: integer
           minimum: 1
@@ -4782,6 +4792,7 @@ components:
     Post:
       type: object
       properties:
+        version: {"type": "integer", "minimum": 1}
         post:
           type: integer
           minimum: 1
@@ -4830,6 +4841,8 @@ components:
     Review:
       type: object
       properties:
+        version: {"type": "integer", "minimum": 1}
+        reason: {"type": "string", "minLength": 1}
         booking:
           type: integer
           minimum: 1
@@ -4914,6 +4927,7 @@ components:
     Tariff:
       type: object
       properties:
+        savingRial: {"type": "integer", "minimum": 0}
         term:
           type: string
           enum:
@@ -4960,6 +4974,11 @@ components:
     Order:
       type: object
       properties:
+        term: {"type": "string", "enum": ["month", "year"]}
+        version: {"type": "integer", "minimum": 1}
+        gateway: {"type": "string", "enum": ["vandar", "zarinpal"]}
+        createdAt: {"type": "string", "format": "date-time"}
+        updatedAt: {"type": "string", "format": "date-time"}
         order:
           type: string
           format: uuid
@@ -4991,6 +5010,8 @@ components:
     Subscription:
       type: object
       properties:
+        monthEnd: {"type": "string", "format": "date-time"}
+        yearEnd: {"type": "string", "format": "date-time"}
         status:
           type: string
           minLength: 1
@@ -5174,7 +5195,7 @@ components:
         code:
           type: string
           minLength: 1
-          pattern: ^[0-9]{5}$
+          pattern: ^[A-Z][A-Z0-9_]*$
         message:
           type: string
           minLength: 1
