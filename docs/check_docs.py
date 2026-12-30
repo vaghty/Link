@@ -31,6 +31,7 @@ for p in pages:
 assert json.dumps(pages,ensure_ascii=False) in Path('design/atlas.html').read_text()
 assert len(list(csv.DictReader(open('evidence.csv'))))>=len(pages)
 for p in Path('..').rglob('*.md'):
+    if {"node_modules",".next",".venv"} & set(p.parts): continue
     for link in re.findall(r'\]\(([^)]+)\)',p.read_text()):
         if not link.startswith(('https://','http://','#')):
             assert (p.parent/link.split('#')[0]).exists(),(p,link)
