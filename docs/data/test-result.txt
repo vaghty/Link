@@ -1,0 +1,8 @@
+19.0 seed OK
+23505 rejected insert into grants select * from grants
+23505 rejected insert into receipts select * from receipts
+23503 rejected insert into orders(id,bid,term,version,rial
+23503 rejected insert into offerings values(1,2,1,45,45000
+23P01 rejected insert into slots(bid,sid,span,kind) values
+Adjacent slot OK. Same interval, 8 connections, 1 winner.
+Failed move restored original occupancy.

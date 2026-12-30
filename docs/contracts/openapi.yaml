@@ -1,0 +1,4562 @@
+openapi: 3.1.0
+info:
+  title: Vaghty Link
+  version: 1.1.0
+servers:
+- url: /v1
+paths:
+  /otp:
+    post:
+      operationId: post_otp
+      tags:
+      - public
+      summary: ارسال کد با محدودیت شماره و دستگاه
+      description: ارسال کد با محدودیت شماره و دستگاه — public
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security: []
+      responses:
+        '200':
+          description: ارسال کد با محدودیت شماره و دستگاه
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+              example:
+                challenge: 00000000-0000-4000-8000-000000000001
+                retrySeconds: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Phone'
+            example:
+              mobile: 09000000000
+  /verify:
+    post:
+      operationId: post_verify
+      tags:
+      - public
+      summary: تأیید چالش و ایجاد نشست بدون ثبت نوبت
+      description: تأیید چالش و ایجاد نشست بدون ثبت نوبت — public
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security: []
+      responses:
+        '200':
+          description: تأیید چالش و ایجاد نشست بدون ثبت نوبت
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Actor'
+              example:
+                user: 1
+                verified: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Code'
+            example:
+              challenge: 00000000-0000-4000-8000-000000000001
+              code: '12345'
+  /session:
+    delete:
+      operationId: delete_session
+      tags:
+      - user
+      summary: خروج و قطع پوش همین نشست
+      description: خروج و قطع پوش همین نشست — user
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: خروج و قطع پوش همین نشست
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+              example:
+                state: ok
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /pages/{slug}:
+    get:
+      operationId: get_pages_slug
+      tags:
+      - public
+      summary: دریافت صفحه منتشرشده و مسیرهای مجاز
+      description: دریافت صفحه منتشرشده و مسیرهای مجاز — public
+      parameters:
+      - in: path
+        name: slug
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security: []
+      responses:
+        '200':
+          description: دریافت صفحه منتشرشده و مسیرهای مجاز
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPage'
+              example:
+                business:
+                  bid: 1
+                  name: استودیو آوا
+                  slug: ava
+                  category: salon
+                  version: 1
+                  status: active
+                  calendarOpen: true
+                profile:
+                  version: 1
+                  address: تهران، نشانی نمونه
+                  lat: 35.72
+                  lon: 51.4
+                services:
+                - service: 1
+                  bid: 1
+                  sid: 1
+                  title: اصلاح مو
+                  minutes: 45
+                  rial: 4500000
+                  active: true
+                  version: 1
+                count: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /pages/{slug}/posts:
+    get:
+      operationId: get_pages_slug_posts
+      tags:
+      - public
+      summary: فقط پست‌های عمومی
+      description: فقط پست‌های عمومی — public
+      parameters:
+      - in: path
+        name: slug
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security: []
+      responses:
+        '200':
+          description: فقط پست‌های عمومی
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+              example:
+              - post: 1
+                image: 00000000-0000-4000-8000-000000000001
+                visible: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /pages/{slug}/reviews:
+    get:
+      operationId: get_pages_slug_reviews
+      tags:
+      - public
+      summary: فقط نظرات قابل نمایش
+      description: فقط نظرات قابل نمایش — public
+      parameters:
+      - in: path
+        name: slug
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security: []
+      responses:
+        '200':
+          description: فقط نظرات قابل نمایش
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
+              example:
+              - booking: 1
+                stars: 5
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /pages/{slug}/slots:
+    get:
+      operationId: get_pages_slug_slots
+      tags:
+      - public
+      summary: زمان‌های آزاد برای کل مدت خدمت
+      description: زمان‌های آزاد برای کل مدت خدمت — public
+      parameters:
+      - in: path
+        name: slug
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: service
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: sid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: day
+        required: true
+        schema:
+          type: string
+          format: date
+      security: []
+      responses:
+        '200':
+          description: زمان‌های آزاد برای کل مدت خدمت
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Slot'
+              example:
+              - start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                sid: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /tariffs:
+    get:
+      operationId: get_tariffs
+      tags:
+      - public
+      summary: دو تعرفه جاری
+      description: دو تعرفه جاری — public
+      parameters: []
+      security: []
+      responses:
+        '200':
+          description: دو تعرفه جاری
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tariff'
+              example:
+              - term: month
+                version: 1
+                rial: 9900000
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /businesses:
+    post:
+      operationId: post_businesses
+      tags:
+      - user
+      summary: ساخت پیش‌نویس و متخصص پیش‌فرض
+      description: ساخت پیش‌نویس و متخصص پیش‌فرض — user
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ساخت پیش‌نویس و متخصص پیش‌فرض
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+              example:
+                bid: 1
+                name: استودیو آوا
+                slug: ava
+                category: salon
+                version: 1
+                status: active
+                calendarOpen: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewBusiness'
+            example:
+              name: استودیو آوا
+              slug: ava
+              category: salon
+  /owner/{bid}:
+    get:
+      operationId: get_owner_bid
+      tags:
+      - owner
+      summary: مشاهده پیش‌نویس و وضعیت
+      description: مشاهده پیش‌نویس و وضعیت — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: مشاهده پیش‌نویس و وضعیت
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+              example:
+                bid: 1
+                name: استودیو آوا
+                slug: ava
+                category: salon
+                version: 1
+                status: active
+                calendarOpen: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /owner/{bid}/preview:
+    get:
+      operationId: get_owner_bid_preview
+      tags:
+      - owner
+      summary: پیش‌نمایش خصوصی بدون کش
+      description: پیش‌نمایش خصوصی بدون کش — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: پیش‌نمایش خصوصی بدون کش
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPage'
+              example:
+                business:
+                  bid: 1
+                  name: استودیو آوا
+                  slug: ava
+                  category: salon
+                  version: 1
+                  status: active
+                  calendarOpen: true
+                profile:
+                  version: 1
+                  address: تهران، نشانی نمونه
+                  lat: 35.72
+                  lon: 51.4
+                services:
+                - service: 1
+                  bid: 1
+                  sid: 1
+                  title: اصلاح مو
+                  minutes: 45
+                  rial: 4500000
+                  active: true
+                  version: 1
+                count: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /owner/{bid}/profile:
+    put:
+      operationId: put_owner_bid_profile
+      tags:
+      - owner
+      summary: ذخیره اطلاعات و پین
+      description: ذخیره اطلاعات و پین — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ذخیره اطلاعات و پین
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+              example:
+                bid: 1
+                name: استودیو آوا
+                slug: ava
+                category: salon
+                version: 1
+                status: active
+                calendarOpen: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+            example:
+              version: 1
+              address: تهران، نشانی نمونه
+              lat: 35.72
+              lon: 51.4
+  /owner/{bid}/publication:
+    put:
+      operationId: put_owner_bid_publication
+      tags:
+      - owner
+      summary: بررسی شروط انتشار یا بستن تقویم
+      description: بررسی شروط انتشار یا بستن تقویم — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: بررسی شروط انتشار یا بستن تقویم
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+              example:
+                bid: 1
+                name: استودیو آوا
+                slug: ava
+                category: salon
+                version: 1
+                status: active
+                calendarOpen: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Publication'
+            example:
+              version: 1
+              published: true
+              calendarOpen: true
+  /owner/{bid}/services:
+    get:
+      operationId: get_owner_bid_services
+      tags:
+      - owner
+      summary: فهرست کامل خدمات
+      description: فهرست کامل خدمات — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: فهرست کامل خدمات
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+              example:
+              - service: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                minutes: 45
+                rial: 4500000
+                active: true
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+    post:
+      operationId: post_owner_bid_services
+      tags:
+      - owner
+      summary: ساخت خدمت و ارائه پیش‌فرض
+      description: ساخت خدمت و ارائه پیش‌فرض — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ساخت خدمت و ارائه پیش‌فرض
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+              example:
+                service: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                minutes: 45
+                rial: 4500000
+                active: true
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WriteService'
+            example:
+              title: اصلاح مو
+              minutes: 45
+              rial: 4500000
+              active: true
+  /owner/{bid}/services/{service}:
+    put:
+      operationId: put_owner_bid_services_service
+      tags:
+      - owner
+      summary: ویرایش یا غیرفعال‌سازی با حفظ سوابق
+      description: ویرایش یا غیرفعال‌سازی با حفظ سوابق — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: path
+        name: service
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ویرایش یا غیرفعال‌سازی با حفظ سوابق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+              example:
+                service: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                minutes: 45
+                rial: 4500000
+                active: true
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WriteService'
+            example:
+              title: اصلاح مو
+              minutes: 45
+              rial: 4500000
+              active: true
+  /owner/{bid}/schedule:
+    get:
+      operationId: get_owner_bid_schedule
+      tags:
+      - owner
+      summary: برنامه محلی و استثناها
+      description: برنامه محلی و استثناها — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: برنامه محلی و استثناها
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+              example:
+                sid: 1
+                weekly:
+                - day: sat
+                  windows:
+                  - 09:00-17:00
+                exceptions:
+                - day: sat
+                  windows:
+                  - 09:00-17:00
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+    put:
+      operationId: put_owner_bid_schedule
+      tags:
+      - owner
+      summary: اعتبارسنجی بازه‌ها و گزارش تعارض
+      description: اعتبارسنجی بازه‌ها و گزارش تعارض — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: اعتبارسنجی بازه‌ها و گزارش تعارض
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+              example:
+                sid: 1
+                weekly:
+                - day: sat
+                  windows:
+                  - 09:00-17:00
+                exceptions:
+                - day: sat
+                  windows:
+                  - 09:00-17:00
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Schedule'
+            example:
+              sid: 1
+              weekly:
+              - day: sat
+                windows:
+                - 09:00-17:00
+              exceptions:
+              - day: sat
+                windows:
+                - 09:00-17:00
+              version: 1
+  /owner/{bid}/form:
+    get:
+      operationId: get_owner_bid_form
+      tags:
+      - owner
+      summary: نسخه جاری سؤال‌ها
+      description: نسخه جاری سؤال‌ها — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: نسخه جاری سؤال‌ها
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Form'
+              example:
+                version: 1
+                questions:
+                - key: design
+                  label: شرح طرح
+                  kind: text
+                  required: true
+                active: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+    put:
+      operationId: put_owner_bid_form
+      tags:
+      - owner
+      summary: انتشار نسخه جدید فرم با کنترل نسخه فعلی
+      description: انتشار نسخه جدید فرم با کنترل نسخه فعلی — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: انتشار نسخه جدید فرم با کنترل نسخه فعلی
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Form'
+              example:
+                version: 1
+                questions:
+                - key: design
+                  label: شرح طرح
+                  kind: text
+                  required: true
+                active: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Form'
+            example:
+              version: 1
+              questions:
+              - key: design
+                label: شرح طرح
+                kind: text
+                required: true
+              active: true
+  /owner/{bid}/posts:
+    get:
+      operationId: get_owner_bid_posts
+      tags:
+      - owner
+      summary: مرور پست‌های مخفی و عمومی
+      description: مرور پست‌های مخفی و عمومی — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: مرور پست‌های مخفی و عمومی
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+              example:
+              - post: 1
+                image: 00000000-0000-4000-8000-000000000001
+                visible: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+    post:
+      operationId: post_owner_bid_posts
+      tags:
+      - owner
+      summary: افزودن عکس عمومی آماده
+      description: افزودن عکس عمومی آماده — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: افزودن عکس عمومی آماده
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              example:
+                post: 1
+                image: 00000000-0000-4000-8000-000000000001
+                visible: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+            example:
+              image: 00000000-0000-4000-8000-000000000001
+              visible: true
+  /owner/{bid}/posts/{post}:
+    put:
+      operationId: put_owner_bid_posts_post
+      tags:
+      - owner
+      summary: تغییر کپشن و نمایش
+      description: تغییر کپشن و نمایش — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: path
+        name: post
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: تغییر کپشن و نمایش
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              example:
+                post: 1
+                image: 00000000-0000-4000-8000-000000000001
+                visible: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+            example:
+              image: 00000000-0000-4000-8000-000000000001
+              visible: true
+    delete:
+      operationId: delete_owner_bid_posts_post
+      tags:
+      - owner
+      summary: حذف منطقی و ابطال کش
+      description: حذف منطقی و ابطال کش — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: path
+        name: post
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: حذف منطقی و ابطال کش
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+              example:
+                state: ok
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /media:
+    post:
+      operationId: post_media
+      tags:
+      - user
+      summary: اخذ مجوز کوتاه آپلود محدود
+      description: اخذ مجوز کوتاه آپلود محدود — user
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: اخذ مجوز کوتاه آپلود محدود
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadTarget'
+              example:
+                media: 00000000-0000-4000-8000-000000000001
+                put: https://mock.invalid/media
+                expires: '2027-01-03T12:30:00Z'
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Upload'
+            example:
+              bid: 1
+              kind: avatar
+              mime: image/jpeg
+              bytes: 1
+  /media/{media}/finish:
+    post:
+      operationId: post_media_media_finish
+      tags:
+      - user
+      summary: کنترل نوع و حجم و آماده‌سازی رسانه
+      description: کنترل نوع و حجم و آماده‌سازی رسانه — user
+      parameters:
+      - in: path
+        name: media
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: کنترل نوع و حجم و آماده‌سازی رسانه
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+              example:
+                state: ok
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /media/{media}:
+    get:
+      operationId: get_media_media
+      tags:
+      - user
+      summary: دسترسی مجاز به فایل با لینک موقت
+      description: دسترسی مجاز به فایل با لینک موقت — user
+      parameters:
+      - in: path
+        name: media
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: دسترسی مجاز به فایل با لینک موقت
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+              example:
+                url: https://mock.invalid/media
+                expires: '2027-01-03T12:30:00Z'
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /bookings:
+    post:
+      operationId: post_bookings
+      tags:
+      - customer
+      summary: ثبت صریح نوبت آماده و بازبینی نسخه
+      description: ثبت صریح نوبت آماده و بازبینی نسخه — customer
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ثبت صریح نوبت آماده و بازبینی نسخه
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example:
+                booking: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                rial: 4500000
+                version: 1
+                state: confirmed
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reserve'
+            example:
+              bid: 1
+              sid: 1
+              service: 1
+              version: 1
+              start: '2027-01-03T12:30:00Z'
+    get:
+      operationId: get_bookings
+      tags:
+      - customer
+      summary: نوبت‌های من
+      description: نوبت‌های من — customer
+      parameters: []
+      security:
+      - session: []
+      responses:
+        '200':
+          description: نوبت‌های من
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+              example:
+              - booking: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                rial: 4500000
+                version: 1
+                state: confirmed
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /owner/{bid}/bookings:
+    get:
+      operationId: get_owner_bid_bookings
+      tags:
+      - owner
+      summary: برنامه متخصص در روز تهران
+      description: برنامه متخصص در روز تهران — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: day
+        required: true
+        schema:
+          type: string
+          format: date
+      security:
+      - session: []
+      responses:
+        '200':
+          description: برنامه متخصص در روز تهران
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+              example:
+              - booking: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                rial: 4500000
+                version: 1
+                state: confirmed
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /bookings/{booking}:
+    get:
+      operationId: get_bookings_booking
+      tags:
+      - party
+      summary: جزئیات طرف مجاز
+      description: جزئیات طرف مجاز — party
+      parameters:
+      - in: path
+        name: booking
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: جزئیات طرف مجاز
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example:
+                booking: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                rial: 4500000
+                version: 1
+                state: confirmed
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /bookings/{booking}/cancel:
+    post:
+      operationId: post_bookings_booking_cancel
+      tags:
+      - party
+      summary: لغو یک‌طرفه پیش از شروع
+      description: لغو یک‌طرفه پیش از شروع — party
+      parameters:
+      - in: path
+        name: booking
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: لغو یک‌طرفه پیش از شروع
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example:
+                booking: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                rial: 4500000
+                version: 1
+                state: confirmed
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancel'
+            example:
+              version: 1
+  /bookings/{booking}/moves:
+    post:
+      operationId: post_bookings_booking_moves
+      tags:
+      - party
+      summary: نگهداری زمان جایگزین با حفظ وقت اصلی
+      description: نگهداری زمان جایگزین با حفظ وقت اصلی — party
+      parameters:
+      - in: path
+        name: booking
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: نگهداری زمان جایگزین با حفظ وقت اصلی
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proposal'
+              example:
+                proposal: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                rial: 4500000
+                deadline: '2027-01-03T12:00:00Z'
+                state: open
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Move'
+            example:
+              version: 1
+              start: '2027-01-03T12:30:00Z'
+  /bookings/{booking}/outcome:
+    post:
+      operationId: post_bookings_booking_outcome
+      tags:
+      - owner
+      summary: ثبت نتیجه پس از پایان
+      description: ثبت نتیجه پس از پایان — owner
+      parameters:
+      - in: path
+        name: booking
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ثبت نتیجه پس از پایان
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example:
+                booking: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                rial: 4500000
+                version: 1
+                state: confirmed
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Outcome'
+            example:
+              version: 1
+              outcome: done
+  /bookings/{booking}/review:
+    put:
+      operationId: put_bookings_booking_review
+      tags:
+      - customer
+      summary: یک نظر برای نوبت انجام‌شده
+      description: یک نظر برای نوبت انجام‌شده — customer
+      parameters:
+      - in: path
+        name: booking
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: یک نظر برای نوبت انجام‌شده
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+              example:
+                booking: 1
+                stars: 5
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+            example:
+              stars: 5
+    delete:
+      operationId: delete_bookings_booking_review
+      tags:
+      - customer
+      summary: حذف نظر خود
+      description: حذف نظر خود — customer
+      parameters:
+      - in: path
+        name: booking
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: حذف نظر خود
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+              example:
+                state: ok
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /bookings/{booking}/reply:
+    put:
+      operationId: put_bookings_booking_reply
+      tags:
+      - owner
+      summary: پاسخ مالک
+      description: پاسخ مالک — owner
+      parameters:
+      - in: path
+        name: booking
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: پاسخ مالک
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+              example:
+                booking: 1
+                stars: 5
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reply'
+            example:
+              body: نمونه
+  /bookings/{booking}/report:
+    post:
+      operationId: post_bookings_booking_report
+      tags:
+      - owner
+      summary: گزارش بدون حذف امتیاز
+      description: گزارش بدون حذف امتیاز — owner
+      parameters:
+      - in: path
+        name: booking
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: گزارش بدون حذف امتیاز
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+              example:
+                state: ok
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+            example:
+              reason: اصلاح اطلاعات
+  /requests:
+    post:
+      operationId: post_requests
+      tags:
+      - customer
+      summary: ثبت صریح درخواست بدون اشغال زمان
+      description: ثبت صریح درخواست بدون اشغال زمان — customer
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ثبت صریح درخواست بدون اشغال زمان
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+              example:
+                request: 1
+                bid: 1
+                sid: 1
+                formVersion: 1
+                answers:
+                  design: خط ظریف
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Submission'
+            example:
+              bid: 1
+              sid: 1
+              formVersion: 1
+              answers:
+                design: خط ظریف
+    get:
+      operationId: get_requests
+      tags:
+      - customer
+      summary: درخواست‌های من
+      description: درخواست‌های من — customer
+      parameters: []
+      security:
+      - session: []
+      responses:
+        '200':
+          description: درخواست‌های من
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Request'
+              example:
+              - request: 1
+                bid: 1
+                sid: 1
+                formVersion: 1
+                answers:
+                  design: خط ظریف
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /owner/{bid}/requests:
+    get:
+      operationId: get_owner_bid_requests
+      tags:
+      - owner
+      summary: صندوق متخصص
+      description: صندوق متخصص — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: صندوق متخصص
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Request'
+              example:
+              - request: 1
+                bid: 1
+                sid: 1
+                formVersion: 1
+                answers:
+                  design: خط ظریف
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /requests/{request}:
+    get:
+      operationId: get_requests_request
+      tags:
+      - party
+      summary: پاسخ‌های خصوصی نسخه اصلی
+      description: پاسخ‌های خصوصی نسخه اصلی — party
+      parameters:
+      - in: path
+        name: request
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: پاسخ‌های خصوصی نسخه اصلی
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+              example:
+                request: 1
+                bid: 1
+                sid: 1
+                formVersion: 1
+                answers:
+                  design: خط ظریف
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /requests/{request}/decline:
+    post:
+      operationId: post_requests_request_decline
+      tags:
+      - owner
+      summary: رد با دلیل
+      description: رد با دلیل — owner
+      parameters:
+      - in: path
+        name: request
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: رد با دلیل
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+              example:
+                request: 1
+                bid: 1
+                sid: 1
+                formVersion: 1
+                answers:
+                  design: خط ظریف
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+            example:
+              reason: اصلاح اطلاعات
+  /requests/{request}/withdraw:
+    post:
+      operationId: post_requests_request_withdraw
+      tags:
+      - customer
+      summary: انصراف و آزادسازی
+      description: انصراف و آزادسازی — customer
+      parameters:
+      - in: path
+        name: request
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: انصراف و آزادسازی
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+              example:
+                request: 1
+                bid: 1
+                sid: 1
+                formVersion: 1
+                answers:
+                  design: خط ظریف
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /requests/{request}/quotes:
+    post:
+      operationId: post_requests_request_quotes
+      tags:
+      - owner
+      summary: صدور یا جایگزینی پیشنهاد با نگهداری زمان
+      description: صدور یا جایگزینی پیشنهاد با نگهداری زمان — owner
+      parameters:
+      - in: path
+        name: request
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: صدور یا جایگزینی پیشنهاد با نگهداری زمان
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proposal'
+              example:
+                proposal: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                rial: 4500000
+                deadline: '2027-01-03T12:00:00Z'
+                state: open
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Quote'
+            example:
+              title: اصلاح مو
+              start: '2027-01-03T12:30:00Z'
+              minutes: 45
+              rial: 4500000
+  /proposals/{proposal}:
+    get:
+      operationId: get_proposals_proposal
+      tags:
+      - party
+      summary: خواندن مهلت و شرایط
+      description: خواندن مهلت و شرایط — party
+      parameters:
+      - in: path
+        name: proposal
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: خواندن مهلت و شرایط
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Proposal'
+              example:
+                proposal: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                start: '2027-01-03T12:30:00Z'
+                end: '2027-01-03T13:15:00Z'
+                rial: 4500000
+                deadline: '2027-01-03T12:00:00Z'
+                state: open
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /proposals/{proposal}/decision:
+    post:
+      operationId: post_proposals_proposal_decision
+      tags:
+      - party
+      summary: تصمیم طرف مقابل یا پس گرفتن توسط فرستنده
+      description: تصمیم طرف مقابل یا پس گرفتن توسط فرستنده — party
+      parameters:
+      - in: path
+        name: proposal
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: تصمیم طرف مقابل یا پس گرفتن توسط فرستنده
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Result'
+              example:
+                state: ok
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+            example:
+              action: accept
+  /owner/{bid}/subscription:
+    get:
+      operationId: get_owner_bid_subscription
+      tags:
+      - owner
+      summary: دوره، مهلت و سوابق
+      description: دوره، مهلت و سوابق — owner
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: دوره، مهلت و سوابق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+              example:
+                status: active
+                orders:
+                - order: 00000000-0000-4000-8000-000000000001
+                  bid: 1
+                  rial: 9900000
+                  state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /orders:
+    post:
+      operationId: post_orders
+      tags:
+      - owner
+      summary: ایجاد سفارش نسخه‌دار فقط برای اشتراک
+      description: ایجاد سفارش نسخه‌دار فقط برای اشتراک — owner
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ایجاد سفارش نسخه‌دار فقط برای اشتراک
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                order: 00000000-0000-4000-8000-000000000001
+                bid: 1
+                rial: 9900000
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOrder'
+            example:
+              bid: 1
+              term: month
+              version: 1
+              gateway: vandar
+  /orders/{order}:
+    get:
+      operationId: get_orders_order
+      tags:
+      - owner
+      summary: وضعیت معتبر پس از بازگشت
+      description: وضعیت معتبر پس از بازگشت — owner
+      parameters:
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: وضعیت معتبر پس از بازگشت
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                order: 00000000-0000-4000-8000-000000000001
+                bid: 1
+                rial: 9900000
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /orders/{order}/check:
+    post:
+      operationId: post_orders_order_check
+      tags:
+      - owner
+      summary: پیگیری بدون برداشت تازه
+      description: پیگیری بدون برداشت تازه — owner
+      parameters:
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: پیگیری بدون برداشت تازه
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                order: 00000000-0000-4000-8000-000000000001
+                bid: 1
+                rial: 9900000
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /notifications:
+    get:
+      operationId: get_notifications
+      tags:
+      - user
+      summary: اعلان‌های همین حساب
+      description: اعلان‌های همین حساب — user
+      parameters: []
+      security:
+      - session: []
+      responses:
+        '200':
+          description: اعلان‌های همین حساب
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+              example:
+              - event: 00000000-0000-4000-8000-000000000001
+                title: اصلاح مو
+                target: نمونه
+                seen: true
+                at: '2027-01-03T12:30:00Z'
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /notifications/{event}/seen:
+    post:
+      operationId: post_notifications_event_seen
+      tags:
+      - user
+      summary: خوانده‌شدن
+      description: خوانده‌شدن — user
+      parameters:
+      - in: path
+        name: event
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: خوانده‌شدن
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+              example:
+                state: ok
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /devices/{device}:
+    put:
+      operationId: put_devices_device
+      tags:
+      - user
+      summary: ثبت توکن همین نشست
+      description: ثبت توکن همین نشست — user
+      parameters:
+      - in: path
+        name: device
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ثبت توکن همین نشست
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+              example:
+                state: ok
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Token'
+            example:
+              token: نمونه
+    delete:
+      operationId: delete_devices_device
+      tags:
+      - user
+      summary: قطع همین دستگاه
+      description: قطع همین دستگاه — user
+      parameters:
+      - in: path
+        name: device
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: قطع همین دستگاه
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+              example:
+                state: ok
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /admin/businesses:
+    get:
+      operationId: get_admin_businesses
+      tags:
+      - admin
+      summary: جست‌وجو و بررسی انتشار
+      description: جست‌وجو و بررسی انتشار — admin
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: status
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: جست‌وجو و بررسی انتشار
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Business'
+              example:
+              - bid: 1
+                name: استودیو آوا
+                slug: ava
+                category: salon
+                version: 1
+                status: active
+                calendarOpen: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /admin/businesses/{bid}:
+    put:
+      operationId: put_admin_businesses_bid
+      tags:
+      - admin
+      summary: تعلیق یا بازگردانی با ثبت دلیل
+      description: تعلیق یا بازگردانی با ثبت دلیل — admin
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: تعلیق یا بازگردانی با ثبت دلیل
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+              example:
+                bid: 1
+                name: استودیو آوا
+                slug: ava
+                category: salon
+                version: 1
+                status: active
+                calendarOpen: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Moderate'
+            example:
+              enabled: true
+              reason: اصلاح اطلاعات
+  /admin/businesses/{bid}/profile:
+    put:
+      operationId: put_admin_businesses_bid_profile
+      tags:
+      - admin
+      summary: اصلاح نشانی و معرفی با ثبت تغییر
+      description: اصلاح نشانی و معرفی با ثبت تغییر — admin
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: اصلاح نشانی و معرفی با ثبت تغییر
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Business'
+              example:
+                bid: 1
+                name: استودیو آوا
+                slug: ava
+                category: salon
+                version: 1
+                status: active
+                calendarOpen: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+            example:
+              version: 1
+              address: تهران، نشانی نمونه
+              lat: 35.72
+              lon: 51.4
+  /admin/services:
+    get:
+      operationId: get_admin_services
+      tags:
+      - admin
+      summary: فهرست سراسری خدمات
+      description: فهرست سراسری خدمات — admin
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: status
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: فهرست سراسری خدمات
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+              example:
+              - service: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                minutes: 45
+                rial: 4500000
+                active: true
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /admin/businesses/{bid}/services/{service}:
+    put:
+      operationId: put_admin_businesses_bid_services_service
+      tags:
+      - admin
+      summary: اصلاح یا توقف خدمت
+      description: اصلاح یا توقف خدمت — admin
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: path
+        name: service
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: اصلاح یا توقف خدمت
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+              example:
+                service: 1
+                bid: 1
+                sid: 1
+                title: اصلاح مو
+                minutes: 45
+                rial: 4500000
+                active: true
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WriteService'
+            example:
+              title: اصلاح مو
+              minutes: 45
+              rial: 4500000
+              active: true
+  /admin/businesses/{bid}/form:
+    get:
+      operationId: get_admin_businesses_bid_form
+      tags:
+      - admin
+      summary: ساختار فرم بدون پاسخ‌ها
+      description: ساختار فرم بدون پاسخ‌ها — admin
+      parameters:
+      - in: path
+        name: bid
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ساختار فرم بدون پاسخ‌ها
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Form'
+              example:
+                version: 1
+                questions:
+                - key: design
+                  label: شرح طرح
+                  kind: text
+                  required: true
+                active: true
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /admin/prices/{term}:
+    put:
+      operationId: put_admin_prices_term
+      tags:
+      - admin
+      summary: ثبت نسخه جدید یک تعرفه
+      description: ثبت نسخه جدید یک تعرفه — admin
+      parameters:
+      - in: path
+        name: term
+        required: true
+        schema:
+          type: string
+          enum:
+          - month
+          - year
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ثبت نسخه جدید یک تعرفه
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tariff'
+              example:
+                term: month
+                version: 1
+                rial: 9900000
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditPrice'
+            example:
+              version: 1
+              rial: 9900000
+              reason: اصلاح اطلاعات
+  /admin/orders:
+    get:
+      operationId: get_admin_orders
+      tags:
+      - admin
+      summary: بررسی پرداخت‌ها
+      description: بررسی پرداخت‌ها — admin
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: status
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: بررسی پرداخت‌ها
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+              example:
+              - order: 00000000-0000-4000-8000-000000000001
+                bid: 1
+                rial: 9900000
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /admin/orders/{order}/check:
+    post:
+      operationId: post_admin_orders_order_check
+      tags:
+      - admin
+      summary: ارجاع به پردازش تطبیق
+      description: ارجاع به پردازش تطبیق — admin
+      parameters:
+      - in: path
+        name: order
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ارجاع به پردازش تطبیق
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              example:
+                order: 00000000-0000-4000-8000-000000000001
+                bid: 1
+                rial: 9900000
+                state: pending
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reason'
+            example:
+              reason: اصلاح اطلاعات
+  /admin/reports:
+    get:
+      operationId: get_admin_reports
+      tags:
+      - admin
+      summary: نظرات گزارش‌شده
+      description: نظرات گزارش‌شده — admin
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: status
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: نظرات گزارش‌شده
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
+              example:
+              - booking: 1
+                stars: 5
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+  /admin/reports/{booking}:
+    put:
+      operationId: put_admin_reports_booking
+      tags:
+      - admin
+      summary: تعیین نمایش و ثبت علت
+      description: تعیین نمایش و ثبت علت — admin
+      parameters:
+      - in: path
+        name: booking
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: تعیین نمایش و ثبت علت
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+              example:
+                booking: 1
+                stars: 5
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Moderate'
+            example:
+              enabled: true
+              reason: اصلاح اطلاعات
+  /admin/rules:
+    get:
+      operationId: get_admin_rules
+      tags:
+      - admin
+      summary: مشاهده قواعد
+      description: مشاهده قواعد — admin
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: status
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: مشاهده قواعد
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rule'
+              example:
+              - rule: 1
+                text: نمونه
+                mode: word
+                active: true
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+    post:
+      operationId: post_admin_rules
+      tags:
+      - admin
+      summary: ایجاد قاعده نسخه‌دار
+      description: ایجاد قاعده نسخه‌دار — admin
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ایجاد قاعده نسخه‌دار
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rule'
+              example:
+                rule: 1
+                text: نمونه
+                mode: word
+                active: true
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+            example:
+              text: نمونه
+              mode: word
+              active: true
+  /admin/rules/{rule}:
+    put:
+      operationId: put_admin_rules_rule
+      tags:
+      - admin
+      summary: ویرایش یا توقف قاعده
+      description: ویرایش یا توقف قاعده — admin
+      parameters:
+      - in: path
+        name: rule
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: If-Match
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: ویرایش یا توقف قاعده
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rule'
+              example:
+                rule: 1
+                text: نمونه
+                mode: word
+                active: true
+                version: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+            example:
+              text: نمونه
+              mode: word
+              active: true
+  /admin/rules/test:
+    post:
+      operationId: post_admin_rules_test
+      tags:
+      - admin
+      summary: بررسی تطابق پیش از فعال‌سازی
+      description: بررسی تطابق پیش از فعال‌سازی — admin
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - session: []
+      responses:
+        '200':
+          description: بررسی تطابق پیش از فعال‌سازی
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Match'
+              example:
+                matched: true
+                count: 1
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestRule'
+            example:
+              sample: نمونه
+              text: نمونه
+              mode: word
+  /admin/audit:
+    get:
+      operationId: get_admin_audit
+      tags:
+      - admin
+      summary: مرور سابقه دسترسی مجاز
+      description: مرور سابقه دسترسی مجاز — admin
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: cursor
+        schema:
+          type: string
+          minLength: 1
+      - in: query
+        name: status
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - session: []
+      responses:
+        '200':
+          description: مرور سابقه دسترسی مجاز
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Audit'
+              example:
+              - target: نمونه
+                action: نمونه
+                actor: 1
+                at: '2027-01-03T12:30:00Z'
+        default:
+          description: 401/403/404/409/412/422/429/503
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                code: SLOT_TAKEN
+                message: نمونه
+                traceId: نمونه
+components:
+  schemas:
+    Phone:
+      type: object
+      properties:
+        mobile:
+          type: string
+          minLength: 1
+          pattern: ^09[0-9]{9}$
+      required:
+      - mobile
+      additionalProperties: false
+    Challenge:
+      type: object
+      properties:
+        challenge:
+          type: string
+          format: uuid
+        retrySeconds:
+          type: integer
+          minimum: 1
+      required:
+      - challenge
+      - retrySeconds
+      additionalProperties: false
+    Code:
+      type: object
+      properties:
+        challenge:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{5}$
+      required:
+      - challenge
+      - code
+      additionalProperties: false
+    Actor:
+      type: object
+      properties:
+        user:
+          type: integer
+          minimum: 1
+        verified:
+          type: boolean
+      required:
+      - user
+      - verified
+      additionalProperties: false
+    Ack:
+      type: object
+      properties:
+        state:
+          type: string
+          minLength: 1
+      required:
+      - state
+      additionalProperties: false
+    NewBusiness:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$
+        category:
+          type: string
+          minLength: 1
+      required:
+      - name
+      - slug
+      - category
+      additionalProperties: false
+    Business:
+      type: object
+      properties:
+        bid:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$
+        category:
+          type: string
+          minLength: 1
+        version:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          minLength: 1
+        calendarOpen:
+          type: boolean
+      required:
+      - bid
+      - name
+      - slug
+      - category
+      - version
+      - status
+      - calendarOpen
+      additionalProperties: false
+    Profile:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        address:
+          type: string
+          minLength: 1
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lon:
+          type: number
+          minimum: -180
+          maximum: 180
+        bio:
+          type: string
+          minLength: 1
+        avatar:
+          type: string
+          format: uuid
+      required:
+      - version
+      - address
+      - lat
+      - lon
+      additionalProperties: false
+    Publication:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        published:
+          type: boolean
+        calendarOpen:
+          type: boolean
+      required:
+      - version
+      - published
+      - calendarOpen
+      additionalProperties: false
+    PublicPage:
+      type: object
+      properties:
+        business:
+          $ref: '#/components/schemas/Business'
+        profile:
+          $ref: '#/components/schemas/Profile'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/Service'
+        form:
+          $ref: '#/components/schemas/Form'
+        rating:
+          type: number
+        count:
+          type: number
+          minimum: 0
+      required:
+      - business
+      - profile
+      - services
+      - count
+      additionalProperties: false
+    WriteService:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        minutes:
+          type: integer
+          minimum: 1
+        rial:
+          type: integer
+          minimum: 1
+          multipleOf: 10
+          description: Integer IRR. Divide by ten only for display in toman.
+        active:
+          type: boolean
+        description:
+          type: string
+          minLength: 1
+        image:
+          type: string
+          format: uuid
+      required:
+      - title
+      - minutes
+      - rial
+      - active
+      additionalProperties: false
+    Service:
+      type: object
+      properties:
+        service:
+          type: integer
+          minimum: 1
+        bid:
+          type: integer
+          minimum: 1
+        sid:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        minutes:
+          type: integer
+          minimum: 1
+        rial:
+          type: integer
+          minimum: 1
+          multipleOf: 10
+          description: Integer IRR. Divide by ten only for display in toman.
+        active:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - service
+      - bid
+      - sid
+      - title
+      - minutes
+      - rial
+      - active
+      - version
+      additionalProperties: false
+    Slot:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        sid:
+          type: integer
+          minimum: 1
+      required:
+      - start
+      - end
+      - sid
+      additionalProperties: false
+    Reserve:
+      type: object
+      properties:
+        bid:
+          type: integer
+          minimum: 1
+        sid:
+          type: integer
+          minimum: 1
+        service:
+          type: integer
+          minimum: 1
+        version:
+          type: integer
+          minimum: 1
+        start:
+          type: string
+          format: date-time
+      required:
+      - bid
+      - sid
+      - service
+      - version
+      - start
+      additionalProperties: false
+    Booking:
+      type: object
+      properties:
+        booking:
+          type: integer
+          minimum: 1
+        bid:
+          type: integer
+          minimum: 1
+        sid:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        rial:
+          type: integer
+          minimum: 1
+          multipleOf: 10
+          description: Integer IRR. Divide by ten only for display in toman.
+        version:
+          type: integer
+          minimum: 1
+        state:
+          type: string
+          enum:
+          - confirmed
+          - cancelled
+          - done
+          - absent
+      required:
+      - booking
+      - bid
+      - sid
+      - title
+      - start
+      - end
+      - rial
+      - version
+      - state
+      additionalProperties: false
+    Cancel:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - version
+      additionalProperties: false
+    Move:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        start:
+          type: string
+          format: date-time
+      required:
+      - version
+      - start
+      additionalProperties: false
+    Outcome:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        outcome:
+          type: string
+          enum:
+          - done
+          - absent
+      required:
+      - version
+      - outcome
+      additionalProperties: false
+    Question:
+      type: object
+      properties:
+        key:
+          type: string
+          minLength: 1
+        label:
+          type: string
+          minLength: 1
+        kind:
+          type: string
+          enum:
+          - text
+          - choice
+          - number
+          - photo
+        required:
+          type: boolean
+        choices:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        unit:
+          type: string
+          minLength: 1
+      required:
+      - key
+      - label
+      - kind
+      - required
+      additionalProperties: false
+    Form:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+          minItems: 1
+        active:
+          type: boolean
+      required:
+      - version
+      - questions
+      - active
+      additionalProperties: false
+    Submission:
+      type: object
+      properties:
+        bid:
+          type: integer
+          minimum: 1
+        sid:
+          type: integer
+          minimum: 1
+        formVersion:
+          type: integer
+          minimum: 1
+        answers:
+          type: object
+          additionalProperties: true
+      required:
+      - bid
+      - sid
+      - formVersion
+      - answers
+      additionalProperties: false
+    Request:
+      type: object
+      properties:
+        request:
+          type: integer
+          minimum: 1
+        bid:
+          type: integer
+          minimum: 1
+        sid:
+          type: integer
+          minimum: 1
+        formVersion:
+          type: integer
+          minimum: 1
+        answers:
+          type: object
+          additionalProperties: true
+        state:
+          type: string
+          enum:
+          - pending
+          - offered
+          - expired
+          - declined
+          - withdrawn
+          - booked
+      required:
+      - request
+      - bid
+      - sid
+      - formVersion
+      - answers
+      - state
+      additionalProperties: false
+    Quote:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        start:
+          type: string
+          format: date-time
+        minutes:
+          type: integer
+          minimum: 1
+        rial:
+          type: integer
+          minimum: 1
+          multipleOf: 10
+          description: Integer IRR. Divide by ten only for display in toman.
+      required:
+      - title
+      - start
+      - minutes
+      - rial
+      additionalProperties: false
+    Proposal:
+      type: object
+      properties:
+        proposal:
+          type: integer
+          minimum: 1
+        bid:
+          type: integer
+          minimum: 1
+        sid:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        rial:
+          type: integer
+          minimum: 1
+          multipleOf: 10
+          description: Integer IRR. Divide by ten only for display in toman.
+        deadline:
+          type: string
+          format: date-time
+        state:
+          type: string
+          enum:
+          - open
+          - accepted
+          - expired
+          - rejected
+          - withdrawn
+          - replaced
+      required:
+      - proposal
+      - bid
+      - sid
+      - title
+      - start
+      - end
+      - rial
+      - deadline
+      - state
+      additionalProperties: false
+    Decision:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - accept
+          - reject
+          - withdraw
+      required:
+      - action
+      additionalProperties: false
+    Result:
+      type: object
+      properties:
+        state:
+          type: string
+          minLength: 1
+        booking:
+          $ref: '#/components/schemas/Booking'
+      required:
+      - state
+      additionalProperties: false
+    Reason:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
+      additionalProperties: false
+    Hours:
+      type: object
+      properties:
+        day:
+          type: string
+          minLength: 1
+        windows:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - day
+      - windows
+      additionalProperties: false
+    Schedule:
+      type: object
+      properties:
+        sid:
+          type: integer
+          minimum: 1
+        weekly:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hours'
+        exceptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hours'
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - sid
+      - weekly
+      - exceptions
+      - version
+      additionalProperties: false
+    PostInput:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uuid
+        caption:
+          type: string
+          minLength: 1
+        visible:
+          type: boolean
+      required:
+      - image
+      - visible
+      additionalProperties: false
+    Post:
+      type: object
+      properties:
+        post:
+          type: integer
+          minimum: 1
+        image:
+          type: string
+          format: uuid
+        caption:
+          type: string
+          minLength: 1
+        visible:
+          type: boolean
+      required:
+      - post
+      - image
+      - visible
+      additionalProperties: false
+    ReviewInput:
+      type: object
+      properties:
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+        body:
+          type: string
+          minLength: 1
+      required:
+      - stars
+      additionalProperties: false
+    Review:
+      type: object
+      properties:
+        booking:
+          type: integer
+          minimum: 1
+        stars:
+          type: integer
+          minimum: 1
+          maximum: 5
+        body:
+          type: string
+          minLength: 1
+        reply:
+          type: string
+          minLength: 1
+      required:
+      - booking
+      - stars
+      additionalProperties: false
+    Reply:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+      required:
+      - body
+      additionalProperties: false
+    Upload:
+      type: object
+      properties:
+        bid:
+          type: integer
+          minimum: 1
+        kind:
+          type: string
+          enum:
+          - avatar
+          - post
+          - service
+          - private
+        mime:
+          type: string
+          minLength: 1
+        bytes:
+          type: integer
+          minimum: 1
+      required:
+      - bid
+      - kind
+      - mime
+      - bytes
+      additionalProperties: false
+    UploadTarget:
+      type: object
+      properties:
+        media:
+          type: string
+          format: uuid
+        put:
+          type: string
+          format: uri
+        expires:
+          type: string
+          format: date-time
+      required:
+      - media
+      - put
+      - expires
+      additionalProperties: false
+    Resource:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        expires:
+          type: string
+          format: date-time
+      required:
+      - url
+      - expires
+      additionalProperties: false
+    Tariff:
+      type: object
+      properties:
+        term:
+          type: string
+          enum:
+          - month
+          - year
+        version:
+          type: integer
+          minimum: 1
+        rial:
+          type: integer
+          minimum: 1
+          multipleOf: 10
+          description: Integer IRR. Divide by ten only for display in toman.
+      required:
+      - term
+      - version
+      - rial
+      additionalProperties: false
+    NewOrder:
+      type: object
+      properties:
+        bid:
+          type: integer
+          minimum: 1
+        term:
+          type: string
+          enum:
+          - month
+          - year
+        version:
+          type: integer
+          minimum: 1
+        gateway:
+          type: string
+          enum:
+          - vandar
+          - zarinpal
+      required:
+      - bid
+      - term
+      - version
+      - gateway
+      additionalProperties: false
+    Order:
+      type: object
+      properties:
+        order:
+          type: string
+          format: uuid
+        bid:
+          type: integer
+          minimum: 1
+        rial:
+          type: integer
+          minimum: 1
+          multipleOf: 10
+          description: Integer IRR. Divide by ten only for display in toman.
+        state:
+          type: string
+          enum:
+          - pending
+          - checking
+          - paid
+          - failed
+          - review
+        redirect:
+          type: string
+          format: uri
+      required:
+      - order
+      - bid
+      - rial
+      - state
+      additionalProperties: false
+    Subscription:
+      type: object
+      properties:
+        status:
+          type: string
+          minLength: 1
+        end:
+          type: string
+          format: date-time
+        graceEnd:
+          type: string
+          format: date-time
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+      required:
+      - status
+      - orders
+      additionalProperties: false
+    Notification:
+      type: object
+      properties:
+        event:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+        target:
+          type: string
+          minLength: 1
+        seen:
+          type: boolean
+        at:
+          type: string
+          format: date-time
+      required:
+      - event
+      - title
+      - target
+      - seen
+      - at
+      additionalProperties: false
+    Token:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+      required:
+      - token
+      additionalProperties: false
+    RuleInput:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+        mode:
+          type: string
+          enum:
+          - word
+          - sequence
+        active:
+          type: boolean
+      required:
+      - text
+      - mode
+      - active
+      additionalProperties: false
+    Rule:
+      type: object
+      properties:
+        rule:
+          type: integer
+          minimum: 1
+        text:
+          type: string
+          minLength: 1
+        mode:
+          type: string
+          enum:
+          - word
+          - sequence
+        active:
+          type: boolean
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - rule
+      - text
+      - mode
+      - active
+      - version
+      additionalProperties: false
+    TestRule:
+      type: object
+      properties:
+        sample:
+          type: string
+          minLength: 1
+        text:
+          type: string
+          minLength: 1
+        mode:
+          type: string
+          enum:
+          - word
+          - sequence
+      required:
+      - sample
+      - text
+      - mode
+      additionalProperties: false
+    Match:
+      type: object
+      properties:
+        matched:
+          type: boolean
+        count:
+          type: number
+          minimum: 0
+      required:
+      - matched
+      - count
+      additionalProperties: false
+    EditPrice:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        rial:
+          type: integer
+          minimum: 1
+          multipleOf: 10
+          description: Integer IRR. Divide by ten only for display in toman.
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - version
+      - rial
+      - reason
+      additionalProperties: false
+    Moderate:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - enabled
+      - reason
+      additionalProperties: false
+    Audit:
+      type: object
+      properties:
+        target:
+          type: string
+          minLength: 1
+        action:
+          type: string
+          minLength: 1
+        actor:
+          type: integer
+          minimum: 1
+        at:
+          type: string
+          format: date-time
+      required:
+      - target
+      - action
+      - actor
+      - at
+      additionalProperties: false
+    Problem:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{5}$
+        message:
+          type: string
+          minLength: 1
+        traceId:
+          type: string
+          minLength: 1
+        field:
+          type: string
+          minLength: 1
+      required:
+      - code
+      - message
+      - traceId
+      additionalProperties: false
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-vaghty

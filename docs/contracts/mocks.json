@@ -1,0 +1,981 @@
+{
+  "post_otp": {
+    "request": {
+      "mobile": "09000000000"
+    },
+    "response": {
+      "challenge": "00000000-0000-4000-8000-000000000001",
+      "retrySeconds": 1
+    }
+  },
+  "post_verify": {
+    "request": {
+      "challenge": "00000000-0000-4000-8000-000000000001",
+      "code": "12345"
+    },
+    "response": {
+      "user": 1,
+      "verified": true
+    }
+  },
+  "delete_session": {
+    "request": null,
+    "response": {
+      "state": "ok"
+    }
+  },
+  "get_pages_slug": {
+    "request": null,
+    "response": {
+      "business": {
+        "bid": 1,
+        "name": "استودیو آوا",
+        "slug": "ava",
+        "category": "salon",
+        "version": 1,
+        "status": "active",
+        "calendarOpen": true
+      },
+      "profile": {
+        "version": 1,
+        "address": "تهران، نشانی نمونه",
+        "lat": 35.72,
+        "lon": 51.4
+      },
+      "services": [
+        {
+          "service": 1,
+          "bid": 1,
+          "sid": 1,
+          "title": "اصلاح مو",
+          "minutes": 45,
+          "rial": 4500000,
+          "active": true,
+          "version": 1
+        }
+      ],
+      "count": 1
+    }
+  },
+  "get_pages_slug_posts": {
+    "request": null,
+    "response": [
+      {
+        "post": 1,
+        "image": "00000000-0000-4000-8000-000000000001",
+        "visible": true
+      }
+    ]
+  },
+  "get_pages_slug_reviews": {
+    "request": null,
+    "response": [
+      {
+        "booking": 1,
+        "stars": 5
+      }
+    ]
+  },
+  "get_pages_slug_slots": {
+    "request": null,
+    "response": [
+      {
+        "start": "2027-01-03T12:30:00Z",
+        "end": "2027-01-03T13:15:00Z",
+        "sid": 1
+      }
+    ]
+  },
+  "get_tariffs": {
+    "request": null,
+    "response": [
+      {
+        "term": "month",
+        "version": 1,
+        "rial": 9900000
+      }
+    ]
+  },
+  "post_businesses": {
+    "request": {
+      "name": "استودیو آوا",
+      "slug": "ava",
+      "category": "salon"
+    },
+    "response": {
+      "bid": 1,
+      "name": "استودیو آوا",
+      "slug": "ava",
+      "category": "salon",
+      "version": 1,
+      "status": "active",
+      "calendarOpen": true
+    }
+  },
+  "get_owner_bid": {
+    "request": null,
+    "response": {
+      "bid": 1,
+      "name": "استودیو آوا",
+      "slug": "ava",
+      "category": "salon",
+      "version": 1,
+      "status": "active",
+      "calendarOpen": true
+    }
+  },
+  "get_owner_bid_preview": {
+    "request": null,
+    "response": {
+      "business": {
+        "bid": 1,
+        "name": "استودیو آوا",
+        "slug": "ava",
+        "category": "salon",
+        "version": 1,
+        "status": "active",
+        "calendarOpen": true
+      },
+      "profile": {
+        "version": 1,
+        "address": "تهران، نشانی نمونه",
+        "lat": 35.72,
+        "lon": 51.4
+      },
+      "services": [
+        {
+          "service": 1,
+          "bid": 1,
+          "sid": 1,
+          "title": "اصلاح مو",
+          "minutes": 45,
+          "rial": 4500000,
+          "active": true,
+          "version": 1
+        }
+      ],
+      "count": 1
+    }
+  },
+  "put_owner_bid_profile": {
+    "request": {
+      "version": 1,
+      "address": "تهران، نشانی نمونه",
+      "lat": 35.72,
+      "lon": 51.4
+    },
+    "response": {
+      "bid": 1,
+      "name": "استودیو آوا",
+      "slug": "ava",
+      "category": "salon",
+      "version": 1,
+      "status": "active",
+      "calendarOpen": true
+    }
+  },
+  "put_owner_bid_publication": {
+    "request": {
+      "version": 1,
+      "published": true,
+      "calendarOpen": true
+    },
+    "response": {
+      "bid": 1,
+      "name": "استودیو آوا",
+      "slug": "ava",
+      "category": "salon",
+      "version": 1,
+      "status": "active",
+      "calendarOpen": true
+    }
+  },
+  "get_owner_bid_services": {
+    "request": null,
+    "response": [
+      {
+        "service": 1,
+        "bid": 1,
+        "sid": 1,
+        "title": "اصلاح مو",
+        "minutes": 45,
+        "rial": 4500000,
+        "active": true,
+        "version": 1
+      }
+    ]
+  },
+  "post_owner_bid_services": {
+    "request": {
+      "title": "اصلاح مو",
+      "minutes": 45,
+      "rial": 4500000,
+      "active": true
+    },
+    "response": {
+      "service": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "minutes": 45,
+      "rial": 4500000,
+      "active": true,
+      "version": 1
+    }
+  },
+  "put_owner_bid_services_service": {
+    "request": {
+      "title": "اصلاح مو",
+      "minutes": 45,
+      "rial": 4500000,
+      "active": true
+    },
+    "response": {
+      "service": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "minutes": 45,
+      "rial": 4500000,
+      "active": true,
+      "version": 1
+    }
+  },
+  "get_owner_bid_schedule": {
+    "request": null,
+    "response": {
+      "sid": 1,
+      "weekly": [
+        {
+          "day": "sat",
+          "windows": [
+            "09:00-17:00"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "day": "sat",
+          "windows": [
+            "09:00-17:00"
+          ]
+        }
+      ],
+      "version": 1
+    }
+  },
+  "put_owner_bid_schedule": {
+    "request": {
+      "sid": 1,
+      "weekly": [
+        {
+          "day": "sat",
+          "windows": [
+            "09:00-17:00"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "day": "sat",
+          "windows": [
+            "09:00-17:00"
+          ]
+        }
+      ],
+      "version": 1
+    },
+    "response": {
+      "sid": 1,
+      "weekly": [
+        {
+          "day": "sat",
+          "windows": [
+            "09:00-17:00"
+          ]
+        }
+      ],
+      "exceptions": [
+        {
+          "day": "sat",
+          "windows": [
+            "09:00-17:00"
+          ]
+        }
+      ],
+      "version": 1
+    }
+  },
+  "get_owner_bid_form": {
+    "request": null,
+    "response": {
+      "version": 1,
+      "questions": [
+        {
+          "key": "design",
+          "label": "شرح طرح",
+          "kind": "text",
+          "required": true
+        }
+      ],
+      "active": true
+    }
+  },
+  "put_owner_bid_form": {
+    "request": {
+      "version": 1,
+      "questions": [
+        {
+          "key": "design",
+          "label": "شرح طرح",
+          "kind": "text",
+          "required": true
+        }
+      ],
+      "active": true
+    },
+    "response": {
+      "version": 1,
+      "questions": [
+        {
+          "key": "design",
+          "label": "شرح طرح",
+          "kind": "text",
+          "required": true
+        }
+      ],
+      "active": true
+    }
+  },
+  "get_owner_bid_posts": {
+    "request": null,
+    "response": [
+      {
+        "post": 1,
+        "image": "00000000-0000-4000-8000-000000000001",
+        "visible": true
+      }
+    ]
+  },
+  "post_owner_bid_posts": {
+    "request": {
+      "image": "00000000-0000-4000-8000-000000000001",
+      "visible": true
+    },
+    "response": {
+      "post": 1,
+      "image": "00000000-0000-4000-8000-000000000001",
+      "visible": true
+    }
+  },
+  "put_owner_bid_posts_post": {
+    "request": {
+      "image": "00000000-0000-4000-8000-000000000001",
+      "visible": true
+    },
+    "response": {
+      "post": 1,
+      "image": "00000000-0000-4000-8000-000000000001",
+      "visible": true
+    }
+  },
+  "delete_owner_bid_posts_post": {
+    "request": null,
+    "response": {
+      "state": "ok"
+    }
+  },
+  "post_media": {
+    "request": {
+      "bid": 1,
+      "kind": "avatar",
+      "mime": "image/jpeg",
+      "bytes": 1
+    },
+    "response": {
+      "media": "00000000-0000-4000-8000-000000000001",
+      "put": "https://mock.invalid/media",
+      "expires": "2027-01-03T12:30:00Z"
+    }
+  },
+  "post_media_media_finish": {
+    "request": null,
+    "response": {
+      "state": "ok"
+    }
+  },
+  "get_media_media": {
+    "request": null,
+    "response": {
+      "url": "https://mock.invalid/media",
+      "expires": "2027-01-03T12:30:00Z"
+    }
+  },
+  "post_bookings": {
+    "request": {
+      "bid": 1,
+      "sid": 1,
+      "service": 1,
+      "version": 1,
+      "start": "2027-01-03T12:30:00Z"
+    },
+    "response": {
+      "booking": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "start": "2027-01-03T12:30:00Z",
+      "end": "2027-01-03T13:15:00Z",
+      "rial": 4500000,
+      "version": 1,
+      "state": "confirmed"
+    }
+  },
+  "get_bookings": {
+    "request": null,
+    "response": [
+      {
+        "booking": 1,
+        "bid": 1,
+        "sid": 1,
+        "title": "اصلاح مو",
+        "start": "2027-01-03T12:30:00Z",
+        "end": "2027-01-03T13:15:00Z",
+        "rial": 4500000,
+        "version": 1,
+        "state": "confirmed"
+      }
+    ]
+  },
+  "get_owner_bid_bookings": {
+    "request": null,
+    "response": [
+      {
+        "booking": 1,
+        "bid": 1,
+        "sid": 1,
+        "title": "اصلاح مو",
+        "start": "2027-01-03T12:30:00Z",
+        "end": "2027-01-03T13:15:00Z",
+        "rial": 4500000,
+        "version": 1,
+        "state": "confirmed"
+      }
+    ]
+  },
+  "get_bookings_booking": {
+    "request": null,
+    "response": {
+      "booking": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "start": "2027-01-03T12:30:00Z",
+      "end": "2027-01-03T13:15:00Z",
+      "rial": 4500000,
+      "version": 1,
+      "state": "confirmed"
+    }
+  },
+  "post_bookings_booking_cancel": {
+    "request": {
+      "version": 1
+    },
+    "response": {
+      "booking": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "start": "2027-01-03T12:30:00Z",
+      "end": "2027-01-03T13:15:00Z",
+      "rial": 4500000,
+      "version": 1,
+      "state": "confirmed"
+    }
+  },
+  "post_bookings_booking_moves": {
+    "request": {
+      "version": 1,
+      "start": "2027-01-03T12:30:00Z"
+    },
+    "response": {
+      "proposal": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "start": "2027-01-03T12:30:00Z",
+      "end": "2027-01-03T13:15:00Z",
+      "rial": 4500000,
+      "deadline": "2027-01-03T12:00:00Z",
+      "state": "open"
+    }
+  },
+  "post_bookings_booking_outcome": {
+    "request": {
+      "version": 1,
+      "outcome": "done"
+    },
+    "response": {
+      "booking": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "start": "2027-01-03T12:30:00Z",
+      "end": "2027-01-03T13:15:00Z",
+      "rial": 4500000,
+      "version": 1,
+      "state": "confirmed"
+    }
+  },
+  "put_bookings_booking_review": {
+    "request": {
+      "stars": 5
+    },
+    "response": {
+      "booking": 1,
+      "stars": 5
+    }
+  },
+  "delete_bookings_booking_review": {
+    "request": null,
+    "response": {
+      "state": "ok"
+    }
+  },
+  "put_bookings_booking_reply": {
+    "request": {
+      "body": "نمونه"
+    },
+    "response": {
+      "booking": 1,
+      "stars": 5
+    }
+  },
+  "post_bookings_booking_report": {
+    "request": {
+      "reason": "اصلاح اطلاعات"
+    },
+    "response": {
+      "state": "ok"
+    }
+  },
+  "post_requests": {
+    "request": {
+      "bid": 1,
+      "sid": 1,
+      "formVersion": 1,
+      "answers": {
+        "design": "خط ظریف"
+      }
+    },
+    "response": {
+      "request": 1,
+      "bid": 1,
+      "sid": 1,
+      "formVersion": 1,
+      "answers": {
+        "design": "خط ظریف"
+      },
+      "state": "pending"
+    }
+  },
+  "get_requests": {
+    "request": null,
+    "response": [
+      {
+        "request": 1,
+        "bid": 1,
+        "sid": 1,
+        "formVersion": 1,
+        "answers": {
+          "design": "خط ظریف"
+        },
+        "state": "pending"
+      }
+    ]
+  },
+  "get_owner_bid_requests": {
+    "request": null,
+    "response": [
+      {
+        "request": 1,
+        "bid": 1,
+        "sid": 1,
+        "formVersion": 1,
+        "answers": {
+          "design": "خط ظریف"
+        },
+        "state": "pending"
+      }
+    ]
+  },
+  "get_requests_request": {
+    "request": null,
+    "response": {
+      "request": 1,
+      "bid": 1,
+      "sid": 1,
+      "formVersion": 1,
+      "answers": {
+        "design": "خط ظریف"
+      },
+      "state": "pending"
+    }
+  },
+  "post_requests_request_decline": {
+    "request": {
+      "reason": "اصلاح اطلاعات"
+    },
+    "response": {
+      "request": 1,
+      "bid": 1,
+      "sid": 1,
+      "formVersion": 1,
+      "answers": {
+        "design": "خط ظریف"
+      },
+      "state": "pending"
+    }
+  },
+  "post_requests_request_withdraw": {
+    "request": null,
+    "response": {
+      "request": 1,
+      "bid": 1,
+      "sid": 1,
+      "formVersion": 1,
+      "answers": {
+        "design": "خط ظریف"
+      },
+      "state": "pending"
+    }
+  },
+  "post_requests_request_quotes": {
+    "request": {
+      "title": "اصلاح مو",
+      "start": "2027-01-03T12:30:00Z",
+      "minutes": 45,
+      "rial": 4500000
+    },
+    "response": {
+      "proposal": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "start": "2027-01-03T12:30:00Z",
+      "end": "2027-01-03T13:15:00Z",
+      "rial": 4500000,
+      "deadline": "2027-01-03T12:00:00Z",
+      "state": "open"
+    }
+  },
+  "get_proposals_proposal": {
+    "request": null,
+    "response": {
+      "proposal": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "start": "2027-01-03T12:30:00Z",
+      "end": "2027-01-03T13:15:00Z",
+      "rial": 4500000,
+      "deadline": "2027-01-03T12:00:00Z",
+      "state": "open"
+    }
+  },
+  "post_proposals_proposal_decision": {
+    "request": {
+      "action": "accept"
+    },
+    "response": {
+      "state": "ok"
+    }
+  },
+  "get_owner_bid_subscription": {
+    "request": null,
+    "response": {
+      "status": "active",
+      "orders": [
+        {
+          "order": "00000000-0000-4000-8000-000000000001",
+          "bid": 1,
+          "rial": 9900000,
+          "state": "pending"
+        }
+      ]
+    }
+  },
+  "post_orders": {
+    "request": {
+      "bid": 1,
+      "term": "month",
+      "version": 1,
+      "gateway": "vandar"
+    },
+    "response": {
+      "order": "00000000-0000-4000-8000-000000000001",
+      "bid": 1,
+      "rial": 9900000,
+      "state": "pending"
+    }
+  },
+  "get_orders_order": {
+    "request": null,
+    "response": {
+      "order": "00000000-0000-4000-8000-000000000001",
+      "bid": 1,
+      "rial": 9900000,
+      "state": "pending"
+    }
+  },
+  "post_orders_order_check": {
+    "request": null,
+    "response": {
+      "order": "00000000-0000-4000-8000-000000000001",
+      "bid": 1,
+      "rial": 9900000,
+      "state": "pending"
+    }
+  },
+  "get_notifications": {
+    "request": null,
+    "response": [
+      {
+        "event": "00000000-0000-4000-8000-000000000001",
+        "title": "اصلاح مو",
+        "target": "نمونه",
+        "seen": true,
+        "at": "2027-01-03T12:30:00Z"
+      }
+    ]
+  },
+  "post_notifications_event_seen": {
+    "request": null,
+    "response": {
+      "state": "ok"
+    }
+  },
+  "put_devices_device": {
+    "request": {
+      "token": "نمونه"
+    },
+    "response": {
+      "state": "ok"
+    }
+  },
+  "delete_devices_device": {
+    "request": null,
+    "response": {
+      "state": "ok"
+    }
+  },
+  "get_admin_businesses": {
+    "request": null,
+    "response": [
+      {
+        "bid": 1,
+        "name": "استودیو آوا",
+        "slug": "ava",
+        "category": "salon",
+        "version": 1,
+        "status": "active",
+        "calendarOpen": true
+      }
+    ]
+  },
+  "put_admin_businesses_bid": {
+    "request": {
+      "enabled": true,
+      "reason": "اصلاح اطلاعات"
+    },
+    "response": {
+      "bid": 1,
+      "name": "استودیو آوا",
+      "slug": "ava",
+      "category": "salon",
+      "version": 1,
+      "status": "active",
+      "calendarOpen": true
+    }
+  },
+  "put_admin_businesses_bid_profile": {
+    "request": {
+      "version": 1,
+      "address": "تهران، نشانی نمونه",
+      "lat": 35.72,
+      "lon": 51.4
+    },
+    "response": {
+      "bid": 1,
+      "name": "استودیو آوا",
+      "slug": "ava",
+      "category": "salon",
+      "version": 1,
+      "status": "active",
+      "calendarOpen": true
+    }
+  },
+  "get_admin_services": {
+    "request": null,
+    "response": [
+      {
+        "service": 1,
+        "bid": 1,
+        "sid": 1,
+        "title": "اصلاح مو",
+        "minutes": 45,
+        "rial": 4500000,
+        "active": true,
+        "version": 1
+      }
+    ]
+  },
+  "put_admin_businesses_bid_services_service": {
+    "request": {
+      "title": "اصلاح مو",
+      "minutes": 45,
+      "rial": 4500000,
+      "active": true
+    },
+    "response": {
+      "service": 1,
+      "bid": 1,
+      "sid": 1,
+      "title": "اصلاح مو",
+      "minutes": 45,
+      "rial": 4500000,
+      "active": true,
+      "version": 1
+    }
+  },
+  "get_admin_businesses_bid_form": {
+    "request": null,
+    "response": {
+      "version": 1,
+      "questions": [
+        {
+          "key": "design",
+          "label": "شرح طرح",
+          "kind": "text",
+          "required": true
+        }
+      ],
+      "active": true
+    }
+  },
+  "put_admin_prices_term": {
+    "request": {
+      "version": 1,
+      "rial": 9900000,
+      "reason": "اصلاح اطلاعات"
+    },
+    "response": {
+      "term": "month",
+      "version": 1,
+      "rial": 9900000
+    }
+  },
+  "get_admin_orders": {
+    "request": null,
+    "response": [
+      {
+        "order": "00000000-0000-4000-8000-000000000001",
+        "bid": 1,
+        "rial": 9900000,
+        "state": "pending"
+      }
+    ]
+  },
+  "post_admin_orders_order_check": {
+    "request": {
+      "reason": "اصلاح اطلاعات"
+    },
+    "response": {
+      "order": "00000000-0000-4000-8000-000000000001",
+      "bid": 1,
+      "rial": 9900000,
+      "state": "pending"
+    }
+  },
+  "get_admin_reports": {
+    "request": null,
+    "response": [
+      {
+        "booking": 1,
+        "stars": 5
+      }
+    ]
+  },
+  "put_admin_reports_booking": {
+    "request": {
+      "enabled": true,
+      "reason": "اصلاح اطلاعات"
+    },
+    "response": {
+      "booking": 1,
+      "stars": 5
+    }
+  },
+  "get_admin_rules": {
+    "request": null,
+    "response": [
+      {
+        "rule": 1,
+        "text": "نمونه",
+        "mode": "word",
+        "active": true,
+        "version": 1
+      }
+    ]
+  },
+  "post_admin_rules": {
+    "request": {
+      "text": "نمونه",
+      "mode": "word",
+      "active": true
+    },
+    "response": {
+      "rule": 1,
+      "text": "نمونه",
+      "mode": "word",
+      "active": true,
+      "version": 1
+    }
+  },
+  "put_admin_rules_rule": {
+    "request": {
+      "text": "نمونه",
+      "mode": "word",
+      "active": true
+    },
+    "response": {
+      "rule": 1,
+      "text": "نمونه",
+      "mode": "word",
+      "active": true,
+      "version": 1
+    }
+  },
+  "post_admin_rules_test": {
+    "request": {
+      "sample": "نمونه",
+      "text": "نمونه",
+      "mode": "word"
+    },
+    "response": {
+      "matched": true,
+      "count": 1
+    }
+  },
+  "get_admin_audit": {
+    "request": null,
+    "response": [
+      {
+        "target": "نمونه",
+        "action": "نمونه",
+        "actor": 1,
+        "at": "2027-01-03T12:30:00Z"
+      }
+    ]
+  }
+}
