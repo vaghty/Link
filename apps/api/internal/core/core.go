@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/vaghty/Link/apps/api/internal/telemetry"
 	"strconv"
 	"strings"
 	"time"
@@ -14,15 +15,15 @@ import (
 
 type Handler func(context.Context, *Call) (any, error)
 type Call struct {
-	Tx                                               pgx.Tx
-	Actor, Version                                   int64
-	Offset                                           int
-	Op, Reason, Session, Intent, Browser, IP, Origin string
-	Body                                             json.RawMessage
-	Params                                           map[string]string
-	Now                                              func() time.Time
-	ID                                               func() string
-	CommitFailure                                    bool
+	Tx                                                            pgx.Tx
+	Actor, Version                                                int64
+	Offset                                                        int
+	Op, Reason, Session, Intent, Browser, IP, Origin, Permissions string
+	Body                                                          json.RawMessage
+	Params                                                        map[string]string
+	Now                                                           func() time.Time
+	ID                                                            func() string
+	CommitFailure                                                 bool
 }
 
 func (c *Call) Num(k string) int64 { n, _ := strconv.ParseInt(c.Params[k], 10, 64); return n }
@@ -50,9 +51,9 @@ func (c *Call) Audit(ctx context.Context, target string, delta any) error {
 	return err
 }
 func (c *Call) Emit(ctx context.Context, topic, entity string, recipient int64, payload any) error {
-	const insert = "insert into outbox(id,topic,entity,recipient,payload,due) values($1,$2,$3,nullif($4::bigint,0),$5,$6)"
+	const insert = "insert into outbox(id,topic,entity,recipient,payload,due,traceparent) values($1,$2,$3,nullif($4::bigint,0),$5,$6,$7)"
 	now := c.Now()
-	if _, err := c.Tx.Exec(ctx, insert, c.ID(), topic, entity, recipient, payload, now); err != nil {
+	if _, err := c.Tx.Exec(ctx, insert, c.ID(), topic, entity, recipient, payload, now, telemetry.TraceParent(ctx)); err != nil {
 		return err
 	}
 	// Snapshot the version so moving or cancelling can invalidate a queued reminder.

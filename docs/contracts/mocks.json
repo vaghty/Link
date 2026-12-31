@@ -15,7 +15,10 @@
     },
     "response": {
       "user": 1,
-      "verified": true
+      "verified": true,
+      "businesses": [
+        1
+      ]
     }
   },
   "delete_session": {
@@ -792,7 +795,12 @@
         "category": "salon",
         "version": 1,
         "status": "active",
-        "calendarOpen": true
+        "calendarOpen": true,
+        "futureBookings": 1,
+        "profile": {
+          "version": 1,
+          "address": "نشانی نمونه"
+        }
       }
     ]
   },
@@ -914,7 +922,8 @@
     "response": [
       {
         "booking": 1,
-        "stars": 5
+        "stars": 5,
+        "hidden": false
       }
     ]
   },
@@ -986,7 +995,8 @@
         "target": "نمونه",
         "action": "نمونه",
         "actor": 1,
-        "at": "2027-01-03T12:30:00Z"
+        "at": "2027-01-03T12:30:00Z",
+        "reason": "بازبینی آزمایشی"
       }
     ]
   }

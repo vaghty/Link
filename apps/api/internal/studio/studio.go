@@ -53,7 +53,11 @@ func business(ctx context.Context, c *core.Call) (any, error) {
 	return one(ctx, c, summary+"where b.id=$2", c.Now(), c.Num("bid"))
 }
 func businesses(ctx context.Context, c *core.Call) (any, error) {
-	return list(ctx, c, "select v from ("+summary+`where b.name ilike '%'||$2||'%' or b.slug ilike '%'||$2||'%') x(v)
+	return list(ctx, c, `select v || jsonb_strip_nulls(jsonb_build_object(
+'futureBookings',(select count(*) from bookings k join slots t on (t.bid,t.sid,t.id)=(k.bid,k.sid,k.slot) where k.bid=z.id and k.state='confirmed' and lower(t.span)>$1),
+'profile',jsonb_build_object('version',z.version,'address',z.address,'lat',z.lat,'lon',z.lon,'bio',z.bio,'avatar',z.avatar),
+'end',g.ends,'graceEnd',g.ends+interval '168 hours')) from (`+summary+`where b.name ilike '%'||$2||'%' or b.slug ilike '%'||$2||'%') x(v)
+ join businesses z on z.id=(v->>'bid')::bigint left join lateral(select max(ends) ends from grants where bid=z.id) g on true
  where $3='' or v->>'status'=$3 order by (v->>'bid')::bigint desc limit 51 offset $4`, c.Now(), c.Params["q"], c.Params["status"], c.Offset)
 }
 func create(ctx context.Context, c *core.Call) (any, error) {

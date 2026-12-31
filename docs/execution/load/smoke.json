@@ -1,0 +1,2064 @@
+{
+  "profile": "smoke",
+  "reviewer": "Codex (calendar agent)",
+  "started": "2026-12-31T12:36:23.064303+00:00",
+  "command": "python tests/load/run.py",
+  "git_head": "aa7830877d719b4b0fc518e48909d686bfd56dc5",
+  "server_tree_dirty": true,
+  "api_source_sha256": "415c1d46e3f74929d7ec8b7613ea983cf80741a7e0213787ec2ce5d6be4f0a13",
+  "binary_sha256": "86b954f0d85c86b32dc1df03e6493623c0e31f1b309ce22f9b73ecfb39b62d87",
+  "host": "Linux 6.18.33.2-microsoft-standard-WSL2",
+  "python": "3.14.4",
+  "postgres": 190000,
+  "db_pool_total": 12,
+  "clock": "2027-01-03T08:00:00Z",
+  "worker": "off",
+  "pages": 100,
+  "runs": [
+    {
+      "repetition": 1,
+      "replicas": 1,
+      "samples": [
+        {
+          "target_rps": 10,
+          "duration_s": 2,
+          "elapsed_s": 1.904,
+          "throughput_rps": 10.0,
+          "samples": 20,
+          "db_probes": 8,
+          "db_connections_peak": 1,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 6,
+          "routes": {
+            "profile": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.99,
+              "p95_ms": 14.91,
+              "p99_ms": 14.91
+            },
+            "slots": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.69,
+              "p95_ms": 13.19,
+              "p99_ms": 13.19
+            },
+            "reserve": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 13.29,
+              "p95_ms": 22.79,
+              "p99_ms": 22.79
+            },
+            "request": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.02,
+              "p95_ms": 9.36,
+              "p99_ms": 9.36
+            },
+            "admin": {
+              "samples": 1,
+              "status": {
+                "200": 1
+              },
+              "success_pct": 100.0,
+              "p50_ms": 12.1,
+              "p95_ms": 12.1,
+              "p99_ms": 12.1
+            }
+          },
+          "label": "warmup"
+        },
+        {
+          "target_rps": 10,
+          "duration_s": 4,
+          "elapsed_s": 3.905,
+          "throughput_rps": 10.0,
+          "samples": 40,
+          "db_probes": 16,
+          "db_connections_peak": 1,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 12,
+          "routes": {
+            "profile": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.25,
+              "p95_ms": 5.05,
+              "p99_ms": 5.58
+            },
+            "slots": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.95,
+              "p95_ms": 5.42,
+              "p99_ms": 5.42
+            },
+            "reserve": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 10.6,
+              "p95_ms": 12.51,
+              "p99_ms": 12.51
+            },
+            "request": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.69,
+              "p95_ms": 8.78,
+              "p99_ms": 8.78
+            },
+            "admin": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.17,
+              "p95_ms": 10.85,
+              "p99_ms": 10.85
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 25,
+          "duration_s": 4,
+          "elapsed_s": 3.965,
+          "throughput_rps": 25.0,
+          "samples": 100,
+          "db_probes": 16,
+          "db_connections_peak": 1,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 30,
+          "routes": {
+            "profile": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.62,
+              "p95_ms": 5.58,
+              "p99_ms": 6.12
+            },
+            "slots": {
+              "samples": 25,
+              "status": {
+                "200": 25
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.48,
+              "p95_ms": 6.23,
+              "p99_ms": 7.24
+            },
+            "reserve": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.03,
+              "p95_ms": 11.2,
+              "p99_ms": 11.2
+            },
+            "request": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.55,
+              "p95_ms": 7.72,
+              "p99_ms": 7.72
+            },
+            "admin": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.73,
+              "p95_ms": 10.38,
+              "p99_ms": 10.38
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 50,
+          "duration_s": 4,
+          "elapsed_s": 3.985,
+          "throughput_rps": 50.0,
+          "samples": 200,
+          "db_probes": 16,
+          "db_connections_peak": 3,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 60,
+          "routes": {
+            "profile": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.55,
+              "p95_ms": 6.66,
+              "p99_ms": 30.01
+            },
+            "slots": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.46,
+              "p95_ms": 7.5,
+              "p99_ms": 10.11
+            },
+            "reserve": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.7,
+              "p95_ms": 18.27,
+              "p99_ms": 78.86
+            },
+            "request": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.89,
+              "p95_ms": 10.36,
+              "p99_ms": 49.47
+            },
+            "admin": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.51,
+              "p95_ms": 19.44,
+              "p99_ms": 19.44
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 100,
+          "duration_s": 4,
+          "elapsed_s": 3.995,
+          "throughput_rps": 100.0,
+          "samples": 400,
+          "db_probes": 16,
+          "db_connections_peak": 3,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 120,
+          "routes": {
+            "profile": {
+              "samples": 200,
+              "status": {
+                "200": 200
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.0,
+              "p95_ms": 5.18,
+              "p99_ms": 6.87
+            },
+            "slots": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.17,
+              "p95_ms": 5.58,
+              "p99_ms": 6.79
+            },
+            "reserve": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.15,
+              "p95_ms": 9.87,
+              "p99_ms": 10.41
+            },
+            "request": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.72,
+              "p95_ms": 7.53,
+              "p99_ms": 8.73
+            },
+            "admin": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.15,
+              "p95_ms": 9.92,
+              "p99_ms": 11.5
+            }
+          },
+          "label": "step"
+        }
+      ],
+      "counts": {
+        "profile": 380,
+        "slots": 190,
+        "reserve": 76,
+        "request": 76,
+        "admin": 38,
+        "booked": 76,
+        "submitted": 76
+      }
+    },
+    {
+      "repetition": 1,
+      "replicas": 2,
+      "samples": [
+        {
+          "target_rps": 10,
+          "duration_s": 2,
+          "elapsed_s": 1.907,
+          "throughput_rps": 10.0,
+          "samples": 20,
+          "db_probes": 8,
+          "db_connections_peak": 2,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 6,
+          "routes": {
+            "profile": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.24,
+              "p95_ms": 12.63,
+              "p99_ms": 12.63
+            },
+            "slots": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 10.44,
+              "p95_ms": 15.82,
+              "p99_ms": 15.82
+            },
+            "reserve": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 12.3,
+              "p95_ms": 22.92,
+              "p99_ms": 22.92
+            },
+            "request": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.38,
+              "p95_ms": 13.57,
+              "p99_ms": 13.57
+            },
+            "admin": {
+              "samples": 1,
+              "status": {
+                "200": 1
+              },
+              "success_pct": 100.0,
+              "p50_ms": 22.1,
+              "p95_ms": 22.1,
+              "p99_ms": 22.1
+            }
+          },
+          "label": "warmup"
+        },
+        {
+          "target_rps": 10,
+          "duration_s": 4,
+          "elapsed_s": 3.904,
+          "throughput_rps": 10.0,
+          "samples": 40,
+          "db_probes": 16,
+          "db_connections_peak": 2,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 12,
+          "routes": {
+            "profile": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.53,
+              "p95_ms": 6.69,
+              "p99_ms": 18.06
+            },
+            "slots": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.37,
+              "p95_ms": 13.76,
+              "p99_ms": 13.76
+            },
+            "reserve": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 12.13,
+              "p95_ms": 20.62,
+              "p99_ms": 20.62
+            },
+            "request": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.12,
+              "p95_ms": 10.13,
+              "p99_ms": 10.13
+            },
+            "admin": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.09,
+              "p95_ms": 17.22,
+              "p99_ms": 17.22
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 25,
+          "duration_s": 4,
+          "elapsed_s": 3.964,
+          "throughput_rps": 25.0,
+          "samples": 100,
+          "db_probes": 16,
+          "db_connections_peak": 2,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 30,
+          "routes": {
+            "profile": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.56,
+              "p95_ms": 5.49,
+              "p99_ms": 5.73
+            },
+            "slots": {
+              "samples": 25,
+              "status": {
+                "200": 25
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.67,
+              "p95_ms": 7.3,
+              "p99_ms": 9.09
+            },
+            "reserve": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.51,
+              "p95_ms": 14.44,
+              "p99_ms": 14.44
+            },
+            "request": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.42,
+              "p95_ms": 9.33,
+              "p99_ms": 9.33
+            },
+            "admin": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.86,
+              "p95_ms": 10.34,
+              "p99_ms": 10.34
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 50,
+          "duration_s": 4,
+          "elapsed_s": 3.986,
+          "throughput_rps": 50.0,
+          "samples": 200,
+          "db_probes": 16,
+          "db_connections_peak": 2,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 60,
+          "routes": {
+            "profile": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.34,
+              "p95_ms": 5.29,
+              "p99_ms": 5.86
+            },
+            "slots": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.53,
+              "p95_ms": 5.63,
+              "p99_ms": 6.2
+            },
+            "reserve": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.91,
+              "p95_ms": 9.95,
+              "p99_ms": 10.46
+            },
+            "request": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.02,
+              "p95_ms": 6.92,
+              "p99_ms": 7.22
+            },
+            "admin": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.33,
+              "p95_ms": 13.68,
+              "p99_ms": 13.68
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 100,
+          "duration_s": 4,
+          "elapsed_s": 3.995,
+          "throughput_rps": 100.0,
+          "samples": 400,
+          "db_probes": 16,
+          "db_connections_peak": 3,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 120,
+          "routes": {
+            "profile": {
+              "samples": 200,
+              "status": {
+                "200": 200
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.17,
+              "p95_ms": 5.29,
+              "p99_ms": 7.03
+            },
+            "slots": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.54,
+              "p95_ms": 5.57,
+              "p99_ms": 6.09
+            },
+            "reserve": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.7,
+              "p95_ms": 10.71,
+              "p99_ms": 13.21
+            },
+            "request": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.26,
+              "p95_ms": 7.2,
+              "p99_ms": 8.23
+            },
+            "admin": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.86,
+              "p95_ms": 10.42,
+              "p99_ms": 11.44
+            }
+          },
+          "label": "step"
+        }
+      ],
+      "counts": {
+        "profile": 380,
+        "slots": 190,
+        "reserve": 76,
+        "request": 76,
+        "admin": 38,
+        "booked": 76,
+        "submitted": 76
+      }
+    },
+    {
+      "repetition": 1,
+      "replicas": 4,
+      "samples": [
+        {
+          "target_rps": 10,
+          "duration_s": 2,
+          "elapsed_s": 1.909,
+          "throughput_rps": 10.0,
+          "samples": 20,
+          "db_probes": 8,
+          "db_connections_peak": 4,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 6,
+          "routes": {
+            "profile": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.98,
+              "p95_ms": 14.75,
+              "p99_ms": 14.75
+            },
+            "slots": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.27,
+              "p95_ms": 16.39,
+              "p99_ms": 16.39
+            },
+            "reserve": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 21.41,
+              "p95_ms": 31.4,
+              "p99_ms": 31.4
+            },
+            "request": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 10.87,
+              "p95_ms": 17.29,
+              "p99_ms": 17.29
+            },
+            "admin": {
+              "samples": 1,
+              "status": {
+                "200": 1
+              },
+              "success_pct": 100.0,
+              "p50_ms": 16.05,
+              "p95_ms": 16.05,
+              "p99_ms": 16.05
+            }
+          },
+          "label": "warmup"
+        },
+        {
+          "target_rps": 10,
+          "duration_s": 4,
+          "elapsed_s": 3.908,
+          "throughput_rps": 10.0,
+          "samples": 40,
+          "db_probes": 16,
+          "db_connections_peak": 4,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 12,
+          "routes": {
+            "profile": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.91,
+              "p95_ms": 10.69,
+              "p99_ms": 11.97
+            },
+            "slots": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.89,
+              "p95_ms": 8.86,
+              "p99_ms": 8.86
+            },
+            "reserve": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 19.09,
+              "p95_ms": 25.76,
+              "p99_ms": 25.76
+            },
+            "request": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 11.58,
+              "p95_ms": 14.84,
+              "p99_ms": 14.84
+            },
+            "admin": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.75,
+              "p95_ms": 10.76,
+              "p99_ms": 10.76
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 25,
+          "duration_s": 4,
+          "elapsed_s": 3.964,
+          "throughput_rps": 25.0,
+          "samples": 100,
+          "db_probes": 16,
+          "db_connections_peak": 4,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 30,
+          "routes": {
+            "profile": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.33,
+              "p95_ms": 5.34,
+              "p99_ms": 10.36
+            },
+            "slots": {
+              "samples": 25,
+              "status": {
+                "200": 25
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.67,
+              "p95_ms": 6.03,
+              "p99_ms": 9.0
+            },
+            "reserve": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 11.16,
+              "p95_ms": 14.38,
+              "p99_ms": 14.38
+            },
+            "request": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.36,
+              "p95_ms": 11.23,
+              "p99_ms": 11.23
+            },
+            "admin": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.89,
+              "p95_ms": 15.59,
+              "p99_ms": 15.59
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 50,
+          "duration_s": 4,
+          "elapsed_s": 3.99,
+          "throughput_rps": 50.0,
+          "samples": 200,
+          "db_probes": 16,
+          "db_connections_peak": 4,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 60,
+          "routes": {
+            "profile": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.46,
+              "p95_ms": 14.9,
+              "p99_ms": 18.73
+            },
+            "slots": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.71,
+              "p95_ms": 12.89,
+              "p99_ms": 17.65
+            },
+            "reserve": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 10.52,
+              "p95_ms": 20.15,
+              "p99_ms": 43.49
+            },
+            "request": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.03,
+              "p95_ms": 17.24,
+              "p99_ms": 51.7
+            },
+            "admin": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.75,
+              "p95_ms": 18.19,
+              "p99_ms": 18.19
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 100,
+          "duration_s": 4,
+          "elapsed_s": 4.042,
+          "throughput_rps": 98.96,
+          "samples": 400,
+          "db_probes": 16,
+          "db_connections_peak": 4,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 120,
+          "routes": {
+            "profile": {
+              "samples": 200,
+              "status": {
+                "200": 200
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.15,
+              "p95_ms": 16.73,
+              "p99_ms": 35.56
+            },
+            "slots": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.93,
+              "p95_ms": 17.85,
+              "p99_ms": 23.04
+            },
+            "reserve": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.91,
+              "p95_ms": 21.15,
+              "p99_ms": 34.06
+            },
+            "request": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.55,
+              "p95_ms": 21.35,
+              "p99_ms": 31.28
+            },
+            "admin": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 17.15,
+              "p95_ms": 28.29,
+              "p99_ms": 31.02
+            }
+          },
+          "label": "step"
+        }
+      ],
+      "counts": {
+        "profile": 380,
+        "slots": 190,
+        "reserve": 76,
+        "request": 76,
+        "admin": 38,
+        "booked": 76,
+        "submitted": 76
+      }
+    },
+    {
+      "repetition": 2,
+      "replicas": 1,
+      "samples": [
+        {
+          "target_rps": 10,
+          "duration_s": 2,
+          "elapsed_s": 1.905,
+          "throughput_rps": 10.0,
+          "samples": 20,
+          "db_probes": 8,
+          "db_connections_peak": 1,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 6,
+          "routes": {
+            "profile": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.06,
+              "p95_ms": 29.36,
+              "p99_ms": 29.36
+            },
+            "slots": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 10.74,
+              "p95_ms": 29.57,
+              "p99_ms": 29.57
+            },
+            "reserve": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 17.4,
+              "p95_ms": 54.75,
+              "p99_ms": 54.75
+            },
+            "request": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.29,
+              "p95_ms": 17.97,
+              "p99_ms": 17.97
+            },
+            "admin": {
+              "samples": 1,
+              "status": {
+                "200": 1
+              },
+              "success_pct": 100.0,
+              "p50_ms": 17.9,
+              "p95_ms": 17.9,
+              "p99_ms": 17.9
+            }
+          },
+          "label": "warmup"
+        },
+        {
+          "target_rps": 10,
+          "duration_s": 4,
+          "elapsed_s": 3.906,
+          "throughput_rps": 10.0,
+          "samples": 40,
+          "db_probes": 16,
+          "db_connections_peak": 1,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 12,
+          "routes": {
+            "profile": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.14,
+              "p95_ms": 10.1,
+              "p99_ms": 10.48
+            },
+            "slots": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.9,
+              "p95_ms": 29.69,
+              "p99_ms": 29.69
+            },
+            "reserve": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 13.03,
+              "p95_ms": 34.95,
+              "p99_ms": 34.95
+            },
+            "request": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.35,
+              "p95_ms": 11.03,
+              "p99_ms": 11.03
+            },
+            "admin": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 29.8,
+              "p95_ms": 35.41,
+              "p99_ms": 35.41
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 25,
+          "duration_s": 4,
+          "elapsed_s": 3.968,
+          "throughput_rps": 25.0,
+          "samples": 100,
+          "db_probes": 16,
+          "db_connections_peak": 11,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 30,
+          "routes": {
+            "profile": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.23,
+              "p95_ms": 102.73,
+              "p99_ms": 108.48
+            },
+            "slots": {
+              "samples": 25,
+              "status": {
+                "200": 25
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.36,
+              "p95_ms": 101.08,
+              "p99_ms": 117.53
+            },
+            "reserve": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 12.44,
+              "p95_ms": 144.13,
+              "p99_ms": 144.13
+            },
+            "request": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.07,
+              "p95_ms": 79.08,
+              "p99_ms": 79.08
+            },
+            "admin": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 17.13,
+              "p95_ms": 97.57,
+              "p99_ms": 97.57
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 50,
+          "duration_s": 4,
+          "elapsed_s": 3.997,
+          "throughput_rps": 50.0,
+          "samples": 200,
+          "db_probes": 16,
+          "db_connections_peak": 11,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 60,
+          "routes": {
+            "profile": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.39,
+              "p95_ms": 12.25,
+              "p99_ms": 14.68
+            },
+            "slots": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.42,
+              "p95_ms": 8.87,
+              "p99_ms": 17.06
+            },
+            "reserve": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 10.1,
+              "p95_ms": 13.33,
+              "p99_ms": 16.29
+            },
+            "request": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.62,
+              "p95_ms": 9.76,
+              "p99_ms": 18.62
+            },
+            "admin": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.62,
+              "p95_ms": 17.29,
+              "p99_ms": 17.29
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 100,
+          "duration_s": 4,
+          "elapsed_s": 4.021,
+          "throughput_rps": 99.48,
+          "samples": 400,
+          "db_probes": 16,
+          "db_connections_peak": 11,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 120,
+          "routes": {
+            "profile": {
+              "samples": 200,
+              "status": {
+                "200": 200
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.68,
+              "p95_ms": 25.71,
+              "p99_ms": 44.08
+            },
+            "slots": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.99,
+              "p95_ms": 24.26,
+              "p99_ms": 43.24
+            },
+            "reserve": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.18,
+              "p95_ms": 79.19,
+              "p99_ms": 149.12
+            },
+            "request": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.35,
+              "p95_ms": 33.96,
+              "p99_ms": 69.75
+            },
+            "admin": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.62,
+              "p95_ms": 51.1,
+              "p99_ms": 103.38
+            }
+          },
+          "label": "step"
+        }
+      ],
+      "counts": {
+        "profile": 380,
+        "slots": 190,
+        "reserve": 76,
+        "request": 76,
+        "admin": 38,
+        "booked": 76,
+        "submitted": 76
+      }
+    },
+    {
+      "repetition": 2,
+      "replicas": 2,
+      "samples": [
+        {
+          "target_rps": 10,
+          "duration_s": 2,
+          "elapsed_s": 1.906,
+          "throughput_rps": 10.0,
+          "samples": 20,
+          "db_probes": 8,
+          "db_connections_peak": 2,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 6,
+          "routes": {
+            "profile": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.13,
+              "p95_ms": 12.28,
+              "p99_ms": 12.28
+            },
+            "slots": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.75,
+              "p95_ms": 20.31,
+              "p99_ms": 20.31
+            },
+            "reserve": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 13.12,
+              "p95_ms": 28.42,
+              "p99_ms": 28.42
+            },
+            "request": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.18,
+              "p95_ms": 10.56,
+              "p99_ms": 10.56
+            },
+            "admin": {
+              "samples": 1,
+              "status": {
+                "200": 1
+              },
+              "success_pct": 100.0,
+              "p50_ms": 14.68,
+              "p95_ms": 14.68,
+              "p99_ms": 14.68
+            }
+          },
+          "label": "warmup"
+        },
+        {
+          "target_rps": 10,
+          "duration_s": 4,
+          "elapsed_s": 3.906,
+          "throughput_rps": 10.0,
+          "samples": 40,
+          "db_probes": 16,
+          "db_connections_peak": 2,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 12,
+          "routes": {
+            "profile": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.64,
+              "p95_ms": 7.04,
+              "p99_ms": 9.82
+            },
+            "slots": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.28,
+              "p95_ms": 8.69,
+              "p99_ms": 8.69
+            },
+            "reserve": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 13.97,
+              "p95_ms": 20.02,
+              "p99_ms": 20.02
+            },
+            "request": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.84,
+              "p95_ms": 10.11,
+              "p99_ms": 10.11
+            },
+            "admin": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 12.47,
+              "p95_ms": 27.49,
+              "p99_ms": 27.49
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 25,
+          "duration_s": 4,
+          "elapsed_s": 3.965,
+          "throughput_rps": 25.0,
+          "samples": 100,
+          "db_probes": 16,
+          "db_connections_peak": 2,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 30,
+          "routes": {
+            "profile": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.54,
+              "p95_ms": 8.94,
+              "p99_ms": 10.67
+            },
+            "slots": {
+              "samples": 25,
+              "status": {
+                "200": 25
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.09,
+              "p95_ms": 10.23,
+              "p99_ms": 13.56
+            },
+            "reserve": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 10.54,
+              "p95_ms": 21.12,
+              "p99_ms": 21.12
+            },
+            "request": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.22,
+              "p95_ms": 22.96,
+              "p99_ms": 22.96
+            },
+            "admin": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.17,
+              "p95_ms": 27.45,
+              "p99_ms": 27.45
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 50,
+          "duration_s": 4,
+          "elapsed_s": 3.985,
+          "throughput_rps": 50.0,
+          "samples": 200,
+          "db_probes": 16,
+          "db_connections_peak": 3,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 60,
+          "routes": {
+            "profile": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.85,
+              "p95_ms": 12.84,
+              "p99_ms": 24.78
+            },
+            "slots": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.97,
+              "p95_ms": 8.81,
+              "p99_ms": 15.16
+            },
+            "reserve": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.72,
+              "p95_ms": 12.18,
+              "p99_ms": 14.56
+            },
+            "request": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.41,
+              "p95_ms": 13.85,
+              "p99_ms": 14.24
+            },
+            "admin": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.94,
+              "p95_ms": 24.61,
+              "p99_ms": 24.61
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 100,
+          "duration_s": 4,
+          "elapsed_s": 3.996,
+          "throughput_rps": 100.0,
+          "samples": 400,
+          "db_probes": 16,
+          "db_connections_peak": 4,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 120,
+          "routes": {
+            "profile": {
+              "samples": 200,
+              "status": {
+                "200": 200
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.3,
+              "p95_ms": 10.68,
+              "p99_ms": 16.12
+            },
+            "slots": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 4.44,
+              "p95_ms": 8.68,
+              "p99_ms": 11.66
+            },
+            "reserve": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.4,
+              "p95_ms": 19.17,
+              "p99_ms": 29.9
+            },
+            "request": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.14,
+              "p95_ms": 11.39,
+              "p99_ms": 29.2
+            },
+            "admin": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.69,
+              "p95_ms": 22.97,
+              "p99_ms": 26.01
+            }
+          },
+          "label": "step"
+        }
+      ],
+      "counts": {
+        "profile": 380,
+        "slots": 190,
+        "reserve": 76,
+        "request": 76,
+        "admin": 38,
+        "booked": 76,
+        "submitted": 76
+      }
+    },
+    {
+      "repetition": 2,
+      "replicas": 4,
+      "samples": [
+        {
+          "target_rps": 10,
+          "duration_s": 2,
+          "elapsed_s": 1.91,
+          "throughput_rps": 10.0,
+          "samples": 20,
+          "db_probes": 8,
+          "db_connections_peak": 5,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 6,
+          "routes": {
+            "profile": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 8.13,
+              "p95_ms": 14.46,
+              "p99_ms": 14.46
+            },
+            "slots": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.79,
+              "p95_ms": 13.36,
+              "p99_ms": 13.36
+            },
+            "reserve": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 20.37,
+              "p95_ms": 45.11,
+              "p99_ms": 45.11
+            },
+            "request": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 10.89,
+              "p95_ms": 19.92,
+              "p99_ms": 19.92
+            },
+            "admin": {
+              "samples": 1,
+              "status": {
+                "200": 1
+              },
+              "success_pct": 100.0,
+              "p50_ms": 12.78,
+              "p95_ms": 12.78,
+              "p99_ms": 12.78
+            }
+          },
+          "label": "warmup"
+        },
+        {
+          "target_rps": 10,
+          "duration_s": 4,
+          "elapsed_s": 3.909,
+          "throughput_rps": 10.0,
+          "samples": 40,
+          "db_probes": 16,
+          "db_connections_peak": 4,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 12,
+          "routes": {
+            "profile": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.37,
+              "p95_ms": 8.41,
+              "p99_ms": 8.75
+            },
+            "slots": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.58,
+              "p95_ms": 11.13,
+              "p99_ms": 11.13
+            },
+            "reserve": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 14.78,
+              "p95_ms": 32.82,
+              "p99_ms": 32.82
+            },
+            "request": {
+              "samples": 4,
+              "status": {
+                "200": 4
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.5,
+              "p95_ms": 18.29,
+              "p99_ms": 18.29
+            },
+            "admin": {
+              "samples": 2,
+              "status": {
+                "200": 2
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.5,
+              "p95_ms": 14.63,
+              "p99_ms": 14.63
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 25,
+          "duration_s": 4,
+          "elapsed_s": 3.992,
+          "throughput_rps": 25.0,
+          "samples": 100,
+          "db_probes": 16,
+          "db_connections_peak": 4,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 30,
+          "routes": {
+            "profile": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.43,
+              "p95_ms": 21.9,
+              "p99_ms": 41.52
+            },
+            "slots": {
+              "samples": 25,
+              "status": {
+                "200": 25
+              },
+              "success_pct": 100.0,
+              "p50_ms": 6.76,
+              "p95_ms": 29.74,
+              "p99_ms": 34.32
+            },
+            "reserve": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 18.13,
+              "p95_ms": 61.61,
+              "p99_ms": 61.61
+            },
+            "request": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 11.54,
+              "p95_ms": 60.7,
+              "p99_ms": 60.7
+            },
+            "admin": {
+              "samples": 5,
+              "status": {
+                "200": 5
+              },
+              "success_pct": 100.0,
+              "p50_ms": 17.49,
+              "p95_ms": 64.25,
+              "p99_ms": 64.25
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 50,
+          "duration_s": 4,
+          "elapsed_s": 3.998,
+          "throughput_rps": 50.0,
+          "samples": 200,
+          "db_probes": 16,
+          "db_connections_peak": 9,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 60,
+          "routes": {
+            "profile": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 11.95,
+              "p95_ms": 71.82,
+              "p99_ms": 211.75
+            },
+            "slots": {
+              "samples": 50,
+              "status": {
+                "200": 50
+              },
+              "success_pct": 100.0,
+              "p50_ms": 9.2,
+              "p95_ms": 51.21,
+              "p99_ms": 85.71
+            },
+            "reserve": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 23.56,
+              "p95_ms": 176.3,
+              "p99_ms": 222.49
+            },
+            "request": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 19.1,
+              "p95_ms": 130.52,
+              "p99_ms": 183.31
+            },
+            "admin": {
+              "samples": 10,
+              "status": {
+                "200": 10
+              },
+              "success_pct": 100.0,
+              "p50_ms": 36.88,
+              "p95_ms": 139.65,
+              "p99_ms": 139.65
+            }
+          },
+          "label": "step"
+        },
+        {
+          "target_rps": 100,
+          "duration_s": 4,
+          "elapsed_s": 3.995,
+          "throughput_rps": 100.0,
+          "samples": 400,
+          "db_probes": 16,
+          "db_connections_peak": 9,
+          "db_lock_waiters_peak": 0,
+          "pending_delta": 120,
+          "routes": {
+            "profile": {
+              "samples": 200,
+              "status": {
+                "200": 200
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.94,
+              "p95_ms": 17.35,
+              "p99_ms": 31.93
+            },
+            "slots": {
+              "samples": 100,
+              "status": {
+                "200": 100
+              },
+              "success_pct": 100.0,
+              "p50_ms": 5.39,
+              "p95_ms": 15.67,
+              "p99_ms": 17.17
+            },
+            "reserve": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 11.69,
+              "p95_ms": 21.66,
+              "p99_ms": 47.22
+            },
+            "request": {
+              "samples": 40,
+              "status": {
+                "200": 40
+              },
+              "success_pct": 100.0,
+              "p50_ms": 7.66,
+              "p95_ms": 21.89,
+              "p99_ms": 38.43
+            },
+            "admin": {
+              "samples": 20,
+              "status": {
+                "200": 20
+              },
+              "success_pct": 100.0,
+              "p50_ms": 17.72,
+              "p95_ms": 32.33,
+              "p99_ms": 38.91
+            }
+          },
+          "label": "step"
+        }
+      ],
+      "counts": {
+        "profile": 380,
+        "slots": 190,
+        "reserve": 76,
+        "request": 76,
+        "admin": 38,
+        "booked": 76,
+        "submitted": 76
+      }
+    }
+  ],
+  "complete": true,
+  "contention": [
+    {
+      "winner": 1,
+      "conflicts": 7,
+      "receipt_replayed": true,
+      "changed_body_rejected": true,
+      "p95_ms": 140.37
+    },
+    {
+      "winner": 1,
+      "conflicts": 7,
+      "receipt_replayed": true,
+      "changed_body_rejected": true,
+      "p95_ms": 45.36
+    },
+    {
+      "winner": 1,
+      "conflicts": 7,
+      "receipt_replayed": true,
+      "changed_body_rejected": true,
+      "p95_ms": 67.79
+    }
+  ],
+  "consent_races": {
+    "rejected": 1,
+    "accepted": 5
+  },
+  "recovery": {
+    "aborted_while_locked": true,
+    "replay_status": 200,
+    "bookings": 1,
+    "elapsed_ms": 16.52
+  },
+  "finished": "2026-12-31T12:38:13.705002+00:00"
+}

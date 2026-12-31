@@ -1,0 +1,217 @@
+{
+  "uid": "link-product",
+  "title": "آزمایش محلی وقتی · محصول",
+  "tags": [
+    "link",
+    "synthetic"
+  ],
+  "schemaVersion": 40,
+  "version": 1,
+  "timezone": "Asia/Tehran",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "مشاهده تا انتشار",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (max by (event, category, source) (link_product_events_total{event=~\"landing_view|setup_started|draft_created|page_published\"}))",
+          "legendFormat": "{{event}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "انتخاب تا رزرو",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (max by (event, category, source) (link_product_events_total{event=~\"profile_view|service_selected|otp_started|otp_verified|booking_confirmed\"}))",
+          "legendFormat": "{{event}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "ارسال تا پاسخ",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (max by (event, category, source) (link_product_events_total{event=~\"request_sent|proposal_sent|proposal_accepted|proposal_rejected|proposal_expired\"}))",
+          "legendFormat": "{{event}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "سرنوشت نوبت",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (max by (event, category, source) (link_product_events_total{event=~\"booking_confirmed|booking_moved|booking_cancelled|booking_done|booking_absent\"}))",
+          "legendFormat": "{{event}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "نوبت‌های انجام شده بر حسب صنف",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (category) (link_product_events_total{event=\"booking_done\"})",
+          "legendFormat": "{{category}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "تمدید",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (max by (event, category, source) (link_product_events_total{event=~\"checkout_started|grant_created|renewed\"}))",
+          "legendFormat": "{{event}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    }
+  ]
+}

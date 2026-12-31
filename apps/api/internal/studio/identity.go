@@ -111,7 +111,12 @@ func verify(ctx context.Context, c *core.Call) (any, error) {
 	}
 	c.Session = c.ID()
 	_, err = c.Tx.Exec(ctx, "insert into sessions(id,actor,expires) values($1,$2,$3)", c.Session, actor, c.Now().Add(24*time.Hour))
-	return object{"user": actor, "verified": true}, err
+	if err != nil {
+		return nil, err
+	}
+	var ids []int64
+	err = c.Tx.QueryRow(ctx, "select array(select id from businesses where owner_id=$1 order by id)", actor).Scan(&ids)
+	return object{"user": actor, "verified": true, "businesses": ids}, err
 }
 func logout(ctx context.Context, c *core.Call) (any, error) {
 	_, err := c.Tx.Exec(ctx, `with revoked as (update sessions set revoked_at=$1 where id=$2 and revoked_at is null returning id)

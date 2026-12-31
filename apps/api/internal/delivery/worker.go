@@ -7,6 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/vaghty/Link/apps/api/internal/telemetry"
 )
 
 // Message contains no raw device token, phone number, or private answers.
@@ -43,8 +44,8 @@ type Worker struct {
 }
 
 type event struct {
-	id, topic, entity, role, lease string
-	recipient, version             int64
+	id, topic, entity, role, lease, parent string
+	recipient, version                     int64
 }
 type destinationKey struct{ Channel, Target string }
 
@@ -57,8 +58,8 @@ func (w Worker) claim(ctx context.Context) (event, error) {
     ) UPDATE outbox o SET lease_until=$2,lease_id=gen_random_uuid()
       FROM candidate c WHERE o.id=c.id
       RETURNING o.id::text,o.topic,o.entity,coalesce(o.recipient,0),coalesce(o.payload->>'role',''),
-        coalesce((o.payload->>'version')::bigint,0),o.lease_id::text`, now, now.Add(30*time.Second)).
-		Scan(&e.id, &e.topic, &e.entity, &e.recipient, &e.role, &e.version, &e.lease)
+        coalesce((o.payload->>'version')::bigint,0),o.lease_id::text,coalesce(o.traceparent,'')`, now, now.Add(30*time.Second)).
+		Scan(&e.id, &e.topic, &e.entity, &e.recipient, &e.role, &e.version, &e.lease, &e.parent)
 	return e, err
 }
 
@@ -183,6 +184,8 @@ func (w Worker) RunOnce(ctx context.Context) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	ctx, finish := telemetry.Consume(ctx, "outbox.dispatch", e.parent)
+	defer finish()
 	dests, err := w.prepare(ctx, e)
 	if err != nil {
 		return true, err

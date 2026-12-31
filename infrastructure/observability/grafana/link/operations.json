@@ -1,0 +1,308 @@
+{
+  "uid": "link-operations",
+  "title": "آزمایش محلی وقتی · عملیات",
+  "tags": [
+    "link",
+    "synthetic"
+  ],
+  "schemaVersion": 40,
+  "version": 1,
+  "timezone": "Asia/Tehran",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "نرخ درخواست‌ها",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (rate(link_http_requests_total[5m]))",
+          "legendFormat": "{{status}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "صدک ۹۵ زمان پاسخ",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le,route) (rate(link_http_duration_seconds_bucket{route=~\"get_pages_slug_slots|post_bookings\"}[5m])))",
+          "legendFormat": "{{route}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "اتصال‌های پایگاه داده",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (state) (link_db_connections)",
+          "legendFormat": "{{state}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "منتظر قفل",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(link_lock_waiters)",
+          "legendFormat": "PostgreSQL",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "سن قدیمی‌ترین رخداد آماده",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(link_queue_age_seconds)",
+          "legendFormat": "outbox",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "رخدادهای آماده",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(link_queue_depth)",
+          "legendFormat": "outbox",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "وضعیت تحویل",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (channel,state) (link_deliveries)",
+          "legendFormat": "{{channel}} · {{state}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "پاسخ ۵۰۰ به بالا از هر صد درخواست",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum(rate(link_http_requests_total{status=~\"5..\"}[5m])) / sum(rate(link_http_requests_total[5m]))",
+          "legendFormat": "5xx",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "title": "خطاها و ردگیری درخواست‌ها",
+      "type": "logs",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "link-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"link\"} | json | status >= 500",
+          "datasource": {
+            "type": "loki",
+            "uid": "link-loki"
+          }
+        }
+      ]
+    }
+  ]
+}

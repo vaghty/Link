@@ -8,8 +8,10 @@ import (
 	"fmt"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/vaghty/Link/apps/api/internal/access"
 	"github.com/vaghty/Link/apps/api/internal/core"
 	"github.com/vaghty/Link/apps/api/internal/studio"
+	"maps"
 	"math/rand/v2"
 	"strings"
 	"time"
@@ -54,16 +56,21 @@ func authorize(ctx context.Context, c *core.Call, d route) error {
 		}
 		return err
 	}
-	var ok bool
+	rights := access.New(c.Tx)
 	switch {
 	case d.Role == "admin":
-		err := c.Tx.QueryRow(ctx, "select true from admin_rights where actor=$1 and permission=$2 for share", c.Actor, permission(c.Op)).Scan(&ok)
+		_, err := rights.CheckPermission(ctx, access.CheckPermissionParams{Actor: c.Actor, Permission: permission(c.Op)})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return core.Denied()
 		}
+		if err != nil {
+			return err
+		}
+		c.Permissions, err = rights.Permissions(ctx, c.Actor)
 		return err
 	case d.Role == "owner" && c.Num("bid") > 0:
-		return c.Tx.QueryRow(ctx, "select true from businesses where id=$1 and owner_id=$2", c.Num("bid"), c.Actor).Scan(&ok)
+		_, err := rights.CheckOwner(ctx, access.CheckOwnerParams{ID: c.Num("bid"), OwnerID: c.Actor})
+		return err
 	}
 	return nil
 }
@@ -71,9 +78,11 @@ func (s *Server) execute(ctx context.Context, c *core.Call, d route) ([]byte, er
 	// Every serialization retry starts at authorization and command acquisition.
 	for attempt := 0; ; attempt++ {
 		call := *c
+		call.Params = maps.Clone(c.Params)
 		out, err := s.once(ctx, &call, d)
 		var db *pgconn.PgError
 		if attempt == 3 || !errors.As(err, &db) || (db.Code != "40001" && db.Code != "40P01") {
+			c.Permissions = call.Permissions
 			c.Session = call.Session
 			return out, err
 		}

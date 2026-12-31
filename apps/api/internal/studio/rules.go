@@ -190,7 +190,7 @@ func saveRule(ctx context.Context, c *core.Call) (any, error) {
 	return one(ctx, c, ruleSQL+"where id=$1", id)
 }
 
-const reportSQL = `select jsonb_strip_nulls(jsonb_build_object('booking',booking_id,'stars',stars,'body',body,'reply',reply,'reason',report_reason,'version',version)) from reviews `
+const reportSQL = `select jsonb_strip_nulls(jsonb_build_object('booking',booking_id,'stars',stars,'body',body,'reply',reply,'hidden',hidden,'reason',report_reason,'version',version)) from reviews `
 
 func reports(ctx context.Context, c *core.Call) (any, error) {
 	return list(ctx, c, reportSQL+`where reported and coalesce(body,'') ilike '%'||$1||'%' order by booking_id desc limit 51 offset $2`, c.Params["q"], c.Offset)
@@ -214,5 +214,7 @@ func moderate(ctx context.Context, c *core.Call) (any, error) {
 	return one(ctx, c, reportSQL+"where booking_id=$1", id)
 }
 func audit(ctx context.Context, c *core.Call) (any, error) {
-	return list(ctx, c, `select jsonb_build_object('actor',actor,'target',target,'action',action,'at',at) from audit where actor is not null and target ilike '%'||$1||'%' order by id desc limit 51 offset $2`, c.Params["q"], c.Offset)
+	return list(ctx, c, `select jsonb_strip_nulls(jsonb_build_object('actor',actor,'target',target,'action',action,'at',at,
+ 'reason',case when action like '%admin%' then nullif(delta->>'reason','') end,
+ 'previousRial',delta#>'{change,previous,rial}','currentRial',delta#>'{change,current,rial}')) from audit where actor is not null and target ilike '%'||$1||'%' order by id desc limit 51 offset $2`, c.Params["q"], c.Offset)
 }

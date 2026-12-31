@@ -17,6 +17,13 @@
       "Actor": {
         "additionalProperties": false,
         "properties": {
+          "businesses": {
+            "items": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "user": {
             "minimum": 1,
             "type": "integer"
@@ -44,6 +51,19 @@
           },
           "at": {
             "format": "date-time",
+            "type": "string"
+          },
+          "currentRial": {
+            "minimum": 1,
+            "multipleOf": 10,
+            "type": "integer"
+          },
+          "previousRial": {
+            "minimum": 1,
+            "multipleOf": 10,
+            "type": "integer"
+          },
+          "reason": {
             "type": "string"
           },
           "target": {
@@ -145,9 +165,24 @@
             "minLength": 1,
             "type": "string"
           },
+          "end": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "futureBookings": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "graceEnd": {
+            "format": "date-time",
+            "type": "string"
+          },
           "name": {
             "minLength": 1,
             "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
           },
           "sid": {
             "minimum": 1,
@@ -1082,6 +1117,9 @@
           "booking": {
             "minimum": 1,
             "type": "integer"
+          },
+          "hidden": {
+            "type": "boolean"
           },
           "reason": {
             "minLength": 1,

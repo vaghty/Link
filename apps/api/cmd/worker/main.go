@@ -16,10 +16,12 @@ import (
 	"github.com/vaghty/Link/apps/api/internal/calendar"
 	"github.com/vaghty/Link/apps/api/internal/core"
 	"github.com/vaghty/Link/apps/api/internal/delivery"
+	"github.com/vaghty/Link/apps/api/internal/telemetry"
 )
 
 func main() {
-	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	slog.SetDefault(telemetry.Logger())
+	defer telemetry.Tracing()()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	pool, err := core.Pool(ctx)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/vaghty/Link/apps/api/internal/telemetry"
 	"os"
 	"strconv"
 	"time"
@@ -21,6 +22,7 @@ func Pool(ctx context.Context) (*pgxpool.Pool, error) {
 	}
 	cfg.ConnConfig.RuntimeParams["search_path"] = "link,public"
 	cfg.ConnConfig.RuntimeParams["timezone"] = "UTC"
+	cfg.ConnConfig.Tracer = telemetry.SQLTracer{}
 	cfg.MaxConns = 10
 	if raw := os.Getenv("MAX_CONNS"); raw != "" {
 		n, err := strconv.ParseInt(raw, 10, 32)

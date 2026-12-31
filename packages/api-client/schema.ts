@@ -1322,6 +1322,7 @@ export interface components {
             code: string;
         };
         Actor: {
+            businesses?: number[];
             user: number;
             verified: boolean;
         };
@@ -1334,6 +1335,12 @@ export interface components {
             category: string;
         };
         Business: {
+            profile?: components["schemas"]["Profile"];
+            /** Format: date-time */
+            end?: string;
+            /** Format: date-time */
+            graceEnd?: string;
+            futureBookings?: number;
             bid: number;
             sid: number;
             name: string;
@@ -1550,6 +1557,7 @@ export interface components {
             reply?: string;
         };
         Review: {
+            hidden?: boolean;
             version?: number;
             reason?: string;
             booking: number;
@@ -1676,6 +1684,9 @@ export interface components {
             reason: string;
         };
         Audit: {
+            reason?: string;
+            previousRial?: number;
+            currentRial?: number;
             target: string;
             action: string;
             actor: number;

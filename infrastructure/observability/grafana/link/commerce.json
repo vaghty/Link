@@ -1,0 +1,151 @@
+{
+  "uid": "link-commerce",
+  "title": "آزمایش محلی وقتی · اشتراک",
+  "tags": [
+    "link",
+    "synthetic"
+  ],
+  "schemaVersion": 40,
+  "version": 1,
+  "timezone": "Asia/Tehran",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "سفارش‌ها",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (state) (link_orders)",
+          "legendFormat": "{{state}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "اعتبارهای ثبت‌شده",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(link_grants_total)",
+          "legendFormat": "grants",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "ثبت سفارش تا خرید",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (max by (event, category, source) (link_product_events_total{event=~\"checkout_started|grant_created\"}))",
+          "legendFormat": "{{event}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "تمدید به تفکیک رخداد",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "link-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (event) (max by (event, category, source) (link_product_events_total{event=~\"grant_created|renewed\"}))",
+          "legendFormat": "{{event}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "link-prom"
+          }
+        }
+      ]
+    }
+  ]
+}

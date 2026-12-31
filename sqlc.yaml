@@ -1,0 +1,11 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: database/migrations/00001_reference.sql
+    queries: database/access.sql
+    gen:
+      go:
+        package: access
+        out: apps/api/internal/access
+        sql_package: pgx/v5
+        omit_unused_structs: true

@@ -14,10 +14,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	schema "github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/vaghty/Link/apps/api/internal/core"
+	"github.com/vaghty/Link/apps/api/internal/telemetry"
 	"io"
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -79,7 +81,7 @@ func (s *Server) Router() chi.Router {
 		ctx, cancel := context.WithTimeout(r.Context(), time.Second)
 		defer cancel()
 		var n int
-		if err := s.Pool.QueryRow(ctx, "select max(version_id) from public.goose_db_version where is_applied").Scan(&n); err != nil || n < 2 {
+		if err := s.Pool.QueryRow(ctx, "select max(version_id) from public.goose_db_version where is_applied").Scan(&n); err != nil || n < 4 {
 			w.WriteHeader(503)
 			return
 		}
@@ -167,7 +169,11 @@ func (s *Server) parse(r *http.Request, d route, c *core.Call) error {
 		case "Idempotency-Key":
 			c.Intent = v
 		case "X-Change-Reason":
-			c.Reason = v
+			reason, err := url.PathUnescape(v)
+			if err != nil || len(reason) > 512 {
+				return core.Invalid()
+			}
+			c.Reason = strings.TrimSpace(reason)
 		case "cursor":
 			raw, e := base64.RawURLEncoding.DecodeString(v)
 			if e != nil {
@@ -246,9 +252,12 @@ func Problem(err error) *core.Problem {
 }
 func (s *Server) serve(w http.ResponseWriter, r *http.Request, d route, op string) {
 	start := time.Now()
-	trace := s.ID()
+	ctx, trace, finish := telemetry.Start(r.Context(), op)
+	defer finish()
+	r = r.WithContext(ctx)
 	status, code := 200, "OK"
 	defer func() {
+		telemetry.Record(op, status, start)
 		slog.Info("http", "route", op, "status", status, "code", code, "trace_id", trace, "latency_ms", time.Since(start).Milliseconds())
 	}()
 	w.Header().Set("Cache-Control", "private, no-store")
@@ -293,6 +302,9 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, d route, op strin
 		set("link_session", c.Session, 86400)
 	case "delete_session":
 		set("link_session", "", -1)
+	}
+	if c.Permissions != "" {
+		w.Header().Set("X-Admin-Permissions", c.Permissions)
 	}
 	if d.paged {
 		var list []json.RawMessage

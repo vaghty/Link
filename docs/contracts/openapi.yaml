@@ -4164,6 +4164,7 @@ components:
     Actor:
       type: object
       properties:
+        businesses: {"type": "array", "items": {"type": "integer", "minimum": 1}}
         user:
           type: integer
           minimum: 1
@@ -4203,6 +4204,10 @@ components:
     Business:
       type: object
       properties:
+        profile: {"$ref": "#/components/schemas/Profile"}
+        end: {"type": "string", "format": "date-time"}
+        graceEnd: {"type": "string", "format": "date-time"}
+        futureBookings: {"type": "integer", "minimum": 0}
         bid:
           type: integer
           minimum: 1
@@ -4841,6 +4846,7 @@ components:
     Review:
       type: object
       properties:
+        hidden: {"type": "boolean"}
         version: {"type": "integer", "minimum": 1}
         reason: {"type": "string", "minLength": 1}
         booking:
@@ -5171,6 +5177,9 @@ components:
     Audit:
       type: object
       properties:
+        reason: {type: string}
+        previousRial: {type: integer, minimum: 1, multipleOf: 10}
+        currentRial: {type: integer, minimum: 1, multipleOf: 10}
         target:
           type: string
           minLength: 1

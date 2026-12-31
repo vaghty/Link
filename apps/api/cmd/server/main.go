@@ -9,7 +9,9 @@ import (
 	"github.com/vaghty/Link/apps/api/internal/httpapi"
 	"github.com/vaghty/Link/apps/api/internal/media"
 	"github.com/vaghty/Link/apps/api/internal/studio"
+	"github.com/vaghty/Link/apps/api/internal/telemetry"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -39,7 +41,9 @@ func main() {
 		defer client.Close()
 		api.Rate = studio.RedisRate(client)
 	}
+	slog.SetDefault(telemetry.Logger())
 	r := api.Router()
+	defer telemetry.Mount(r, pool)()
 	r.Get("/callbacks/{gateway}", billing.Callback(pool, api.Now))
 	media.Mount(r, pool, api.Now)
 	addr := os.Getenv("ADDR")

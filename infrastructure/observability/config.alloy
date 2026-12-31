@@ -1,0 +1,27 @@
+local.file_match "link" {
+  path_targets = [{__path__ = "/var/log/link/*.log", environment = "synthetic", job = "link"}]
+}
+
+loki.source.file "link" {
+  targets = local.file_match.link.targets
+  forward_to = [loki.process.link.receiver]
+}
+
+loki.process "link" {
+  stage.json {
+    expressions = {level = "level", service = "service"}
+  }
+  stage.labels {
+    values = {level = "", service = ""}
+  }
+  stage.label_drop {
+    values = ["filename"]
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -1,0 +1,14 @@
+:root {
+  --ink: #101933;
+  --muted: #475569;
+  --line: #dce3ef;
+  --field: #77869d;
+  --blue: #2046ed;
+  --pressed: #1639ca;
+  --danger: #b91c30;
+  --surface: #fff;
+  --wash: #f2f5ff;
+  --radius: 14px;
+  --gutter: clamp(16px, 5vw, 24px);
+  --font: "Vazirmatn Variable", Tahoma, sans-serif;
+}
