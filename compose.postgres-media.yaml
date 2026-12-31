@@ -1,0 +1,18 @@
+# Local synthetic fallback for fresh databases only (Compose v2.24.4+).
+# Uses existing database-backed media implementation instead of S3.
+services:
+  minio:
+    profiles: ["object-storage-disabled"]
+  minio-init:
+    profiles: ["object-storage-disabled"]
+  api:
+    environment:
+      MINIO_ENDPOINT: ""
+    depends_on: !override
+      seed:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+  worker:
+    environment:
+      MINIO_ENDPOINT: ""

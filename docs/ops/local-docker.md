@@ -30,6 +30,28 @@ The seed runs both fixtures atomically on a fresh DB, then skips on later starts
 The fixed LINK_NOW matches the sample dates; set LINK_NOW= to use real time.
 With a real clock, sample subscriptions and appointments may be expired.
 
+## Object storage image availability
+
+Original MinIO images on Quay and Docker Hub are no longer anonymously
+pullable. The default local-only stack uses versioned images published by
+ClickHouse on Docker Hub (https://hub.docker.com/r/clickhouse/minio-minio
+and https://hub.docker.com/r/clickhouse/minio-mc). These are third-party
+images, not upstream MinIO support or a production security recommendation.
+Override MINIO_IMAGE and MINIO_MC_IMAGE in .env if necessary. Existing .env
+files work without changes because Compose supplies defaults.
+
+If registry access still blocks MinIO, a fresh disposable local database
+can use the application's existing PostgreSQL media-storage fallback:
+
+```sh
+docker compose -f compose.yaml -f compose.postgres-media.yaml up -d --build
+```
+
+This override requires Compose v2.24.4+ and omits MinIO and its bucket
+initializer. Do not switch an existing environment that already stores
+media in MinIO to this mode without migrating its objects. Use the same
+two -f flags for subsequent commands.
+
 ## Open
 
 - http://localhost:3000 — main web; http://localhost:3000/?studio=ava — sample business
