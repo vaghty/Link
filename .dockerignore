@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/test-results
+**/playwright-report
+**/__pycache__
+.venv
+.local
+coverage
+dist
+docs/execution
+docs/design
+database/photos

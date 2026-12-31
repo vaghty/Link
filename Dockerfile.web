@@ -1,0 +1,14 @@
+# Development image: the repository is not approved for production deployment.
+FROM node:24-bookworm-slim
+WORKDIR /app
+RUN chown node:node /app
+COPY --chown=node:node package.json package-lock.json ./
+COPY --chown=node:node apps/web/package.json ./apps/web/package.json
+USER node
+RUN npm ci --no-audit --no-fund
+COPY --chown=node:node apps/web ./apps/web
+COPY --chown=node:node packages ./packages
+ENV NEXT_TELEMETRY_DISABLED=1
+EXPOSE 3000
+# The package's normal dev script binds 127.0.0.1; bind inside the container instead.
+CMD ["npm","exec","--workspace=apps/web","--","next","dev","--webpack","-H","0.0.0.0","-p","3000"]

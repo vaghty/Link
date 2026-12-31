@@ -1,0 +1,169 @@
+name: vaghty-link-dev
+
+x-go: &go
+  image: vaghty-link-api:dev
+  build:
+    context: .
+    dockerfile: Dockerfile.api
+  init: true
+
+x-runtime: &runtime
+  LINK_MODE: ${LINK_MODE:-synthetic}
+  DATABASE_URL: postgresql://${POSTGRES_USER:-link_dev}:${POSTGRES_PASSWORD:?Create .env first}@postgres:5432/${POSTGRES_DB:-link_dev}?sslmode=disable
+  APP_ORIGIN: http://localhost:${WEB_PORT:-3000}
+  LINK_NOW: ${LINK_NOW-2027-01-03T08:00:00Z}
+  MAX_CONNS: ${MAX_CONNS:-10}
+  REDIS_URL: redis://redis:6379/0
+  MINIO_ENDPOINT: minio:9000
+  MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-linklocal}
+  MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?Create .env first}
+  MINIO_TLS: "false"
+  RELEASE_ID: docker-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-link_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-link_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-linklocal}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Create .env first}
+    volumes:
+      - minio-data:/data
+    ports:
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    restart: unless-stopped
+
+  minio-init:
+    image: quay.io/minio/mc:RELEASE.2025-04-16T18-13-26Z
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        i=0
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do
+          i=$$((i+1))
+          [ "$$i" -lt 60 ] || exit 1
+          sleep 2
+        done
+        mc mb --ignore-existing local/link-public local/link-private
+        mc anonymous set none local/link-public
+        mc anonymous set none local/link-private
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-linklocal}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Create .env first}
+    depends_on:
+      minio:
+        condition: service_started
+    restart: "no"
+
+  migrate:
+    <<: *go
+    command: ["link-migrate"]
+    environment:
+      <<: *runtime
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  seed:
+    image: postgres:17-alpine
+    entrypoint: ["/bin/sh", "/seed/seed.sh"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-link_dev}:${POSTGRES_PASSWORD:?Create .env first}@postgres:5432/${POSTGRES_DB:-link_dev}?sslmode=disable
+      LINK_MODE: ${LINK_MODE:-synthetic}
+    volumes:
+      - ./scripts/docker-seed.sh:/seed/seed.sh:ro
+      - ./docs/data/seed.sql:/seed/reference.sql:ro
+      - ./database/seed.sql:/seed/runtime.sql:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  api:
+    <<: *go
+    command: ["link-api"]
+    environment:
+      <<: *runtime
+      ADDR: 0.0.0.0:8080
+      OTEL_SERVICE_NAME: link-api
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://127.0.0.1:8080/ready"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 5s
+    restart: unless-stopped
+
+  worker:
+    <<: *go
+    command: ["link-worker"]
+    environment:
+      <<: *runtime
+      OTEL_SERVICE_NAME: link-worker
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: vaghty-link-web:dev
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    init: true
+    environment:
+      API_ORIGIN: http://api:8080
+      APP_ORIGIN: http://localhost:${WEB_PORT:-3000}
+      PUBLIC_BASE_DOMAIN: ${PUBLIC_BASE_DOMAIN:-vaghty.com}
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 15s
+      retries: 15
+      start_period: 90s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  minio-data:
