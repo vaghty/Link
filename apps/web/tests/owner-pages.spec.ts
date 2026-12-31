@@ -44,7 +44,7 @@ test("T01 T02 T07 T11 T19 owner-only pages, draft and payment check", async ({
   await page.getByLabel("صنف").selectOption("salon");
   await capture(page, 13);
   await page.getByRole("button", { name: "ادامه" }).click();
-  await expect(page.getByRole("alert")).toContainText("قبلاً");
+  await expect(page.locator("form").getByRole("alert")).toContainText("قبلاً");
   await expect(page.getByLabel("نام کسب‌وکار")).toHaveValue(
     "سالن زیبایی و آرایش تخصصی آوا",
   );

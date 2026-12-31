@@ -1,0 +1,10 @@
+# Disposable synthetic fixtures only. Leave development storage unchanged.
+services:
+  postgres:
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+        tmpfs:
+          size: 536870912
+    healthcheck:
+      start_period: 180s

@@ -96,3 +96,19 @@ unless you explicitly intend to erase your disposable local data.
 Use the same project name and .env on subsequent runs. If an image pull
 fails, check registry connectivity and the image tag. Do not bypass the
 synthetic-mode runtime guard to deploy this stack.
+
+## Local production build with the Docker backend
+
+If exporting the development web image stalls, use Node 24 on the host with
+the same synthetic API and volumes. With an existing local .env, stop the
+development web service if it is running, then run the following commands.
+
+```sh
+npm ci
+sh scripts/local-web.sh
+```
+
+The script reads the published API port before building Next.js. Rebuild
+after changing that port or running a build against a temporary backend.
+Use Ctrl+C to stop the host web server before switching back to Compose.
+See the [database recovery drill](../execution/recovery.md) for isolated testing.

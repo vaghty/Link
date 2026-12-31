@@ -1,6 +1,6 @@
 scope,check,design_reference,runtime_status,score,build,reviewer,evidence,next_action
-خانه وقتی,در قطع سرویس قیمت، رقم قدیمی نشان نده.,landing.png#1,unmeasured,,,,,بررسی روی محصول و داده واقعی‌نما
-صفحه استودیو,انقضای نهایی، صفحه بسته. تقویم بسته، فقط معرفی.,landing.png#2,unmeasured,,,,,بررسی روی محصول و داده واقعی‌نما
+خانه وقتی,در قطع سرویس قیمت، رقم قدیمی نشان نده.,home-r3.webp,unmeasured,,2972b2a+r4,Codex,design/home-r3.md,نصب و سنجش حرکت روی دستگاه واقعی
+صفحه استودیو,انقضای نهایی، صفحه بسته. تقویم بسته، فقط معرفی.,landing.png#2,unmeasured,,2972b2a,Codex,execution/local-run.md,اعتبارسنجی روی دستگاه واقعی و شبکه کند
 انتخاب خدمت,بدون خدمت فعال، تب را حذف کن. زمان پر، روز بعدی را پیشنهاد بده.,landing.png#3,unmeasured,,,,,بررسی روی محصول و داده واقعی‌نما
 نشانی,بدون تصویر، نشانی و مختصات قابل کپی بماند.,landing.png#4,unmeasured,,,,,بررسی روی محصول و داده واقعی‌نما
 تقویم مشتری,تعارض، فقط زمان پاک شود. حرکت به اولین روز آزاد.,booking.png#4,unmeasured,,,,,بررسی روی محصول و داده واقعی‌نما
@@ -39,9 +39,9 @@ scope,check,design_reference,runtime_status,score,build,reviewer,evidence,next_a
 انتشار,T01 T02 T03 T15,,unmeasured,,,,,جمع‌آوری مدرک مستقل
 هماهنگی ارسال,T06 T13 T24,,unmeasured,,,,,جمع‌آوری مدرک مستقل
 مدیریت,T16 T22,,unmeasured,,,,,جمع‌آوری مدرک مستقل
-وب نصب‌شده,T17 T18,,unmeasured,,,,,جمع‌آوری مدرک مستقل
-مقیاس,T25,,unmeasured,,,,,جمع‌آوری مدرک مستقل
-دیتابیس,هم‌زمانی و بازیابی,,unmeasured,,,,,جمع‌آوری مدرک مستقل
+وب نصب‌شده,T17 T18,,unmeasured,,2972b2a,Codex,execution/local-run.md,اعتبارسنجی روی دستگاه واقعی و شبکه کند
+مقیاس,T25,,unmeasured,,2972b2a,Codex,execution/load/review.md,سنجش کامل و توقف worker
+دیتابیس,هم‌زمانی و بازیابی,,unmeasured,,2972b2a,Codex,execution/recovery.md,تمرین WAL و بازیابی رسانه روی میزبان مستقل
 امنیت,تفکیک نقش و مستأجر,,unmeasured,,,,,جمع‌آوری مدرک مستقل
 تولید,بازگشت نسخه و بازیابی,,unmeasured,,,,,جمع‌آوری مدرک مستقل
 تحلیل,صحت قیف و حریم,,unmeasured,,,,,جمع‌آوری مدرک مستقل

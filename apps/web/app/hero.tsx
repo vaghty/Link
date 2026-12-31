@@ -1,4 +1,5 @@
 "use client";
+import { Check, Clock3 } from "lucide-react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useState, useRef, useEffect } from "react";
@@ -48,15 +49,45 @@ export default function Hero() {
   }, []);
   return (
     <div ref={frame} aria-hidden="true" className="poster">
+      <svg className="orbit" viewBox="0 0 600 450" fill="none">
+        <path
+          d="M62 357 C-102 351 219 42 439 25 Q600 12 556 159"
+          stroke="currentColor"
+          strokeDasharray="2 6"
+          strokeLinecap="round"
+          strokeWidth="1.7"
+        />
+        <path
+          id="shine"
+          d="M548 25q1 16 16 17q-15 1 -16 17q-1 -16 -16 -17q15 -1 16 -17"
+          fill="currentColor"
+        />
+        <use href="#shine" x="-493" y="270" />
+      </svg>
       <Image
         src="/calendar.png"
         width={724}
         height={543}
         alt=""
-        priority
-        sizes="(max-width:760px) 95vw, 600px"
+        preload
+        sizes="(max-width:760px) 90vw, 560px"
       />
-      {active && <Scene />}
+      {active && <Scene onFinish={() => set(false)} />}
+      <div className="notice">
+        <span>
+          <Check strokeWidth={3} />
+        </span>
+        <div>
+          نوبت ثبت شد
+          <small>
+            اصلاح مو · <bdi dir="ltr">۱۰:۳۰</bdi>
+          </small>
+        </div>
+      </div>
+      <div className="timeChip">
+        <Clock3 />
+        <bdi dir="ltr">۱۴:۰۰</bdi>
+      </div>
     </div>
   );
 }

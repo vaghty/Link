@@ -1,0 +1,13 @@
+  ✓   1 tests/admin.spec.ts:59:1 › 25–28 RTL admin tables, drawers, history, rule dry run and T11 price conflict (6.7s)
+  ✓   2 tests/admin.spec.ts:149:1 › T11 read-only user denied edits and moderation (2.7s)
+  ✓   3 tests/admin.spec.ts:166:1 › ordinary user sees no admin data (1.7s)
+  ✓   4 tests/customer.spec.ts:45:1 › T04 T06 T17 T18 explicit booking, network retry and T10 cancellation (7.0s)
+  ✓   5 tests/customer.spec.ts:96:1 › T04 T14 request requires explicit submission and keeps private answers off URLs (987ms)
+  ✓   6 tests/customer.spec.ts:115:1 › T26 keyboard, touch and narrow RTL at fixed time (2.3s)
+  ✓   7 tests/customer.spec.ts:156:1 › T09 T13 appointment move preview, proposal and denied browser permission (3.2s)
+  ✓   8 tests/offline.spec.ts:3:1 › 02 installed shell metadata and offline navigation recovery (1.7s)
+  ✓   9 tests/owner-pages.spec.ts:24:1 › T01 T02 T07 T11 T19 owner-only pages, draft and payment check (6.1s)
+  ✓  10 tests/owner-work.spec.ts:30:1 › T03 T07 T08 T14 T26 owner agenda, proposal recovery and editors (4.9s)
+Profile JS: 179657 gzip bytes in 12 scripts
+  ✓  11 tests/profile-budget.spec.ts:4:1 › 02 initial profile JavaScript stays within 180 KiB gzip (753ms)
+  11 passed (39.2s)

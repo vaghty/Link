@@ -2,15 +2,15 @@ import { ViewEvent } from "@/lib/event";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { Brand, Frame } from "@/components/frame";
+import { Frame } from "@/components/frame";
 import { Button } from "@ui/button";
 import { studio, read, validSlug, type Search } from "@/lib/server";
 import type { Dto } from "@/lib/api";
-import { toman, numberFa } from "@/lib/format";
+import { numberFa } from "@/lib/format";
 import { MapPin, Star } from "lucide-react";
 import Image from "next/image";
 import Portfolio from "./portfolio";
-import Hero from "./hero";
+import Landing from "./landing";
 
 async function Profile({ slug }: { slug: string }) {
   if (!validSlug(slug)) notFound();
@@ -105,70 +105,5 @@ export default async function Home({ searchParams }: Search) {
     return <Profile slug={host.slice(0, -base.length - 1)} />;
   }
   if (slug) return <Profile slug={slug} />;
-  const tariffs = await read<Dto["Tariff"][]>("/tariffs");
-  return (
-    <main className="landing">
-      <ViewEvent name="landing_view" />
-      <header>
-        <Brand />
-        <nav className="line">
-          <Link href="/me" prefetch={false}>
-            نوبت‌های من
-          </Link>
-          <Link href="/verify">ورود</Link>
-        </nav>
-      </header>
-      <section className="hero">
-        <Hero />
-        <div className="stack">
-          <h1>
-            لینک نوبت‌دهی
-            <br />
-            کسب‌وکار شما
-          </h1>
-          <p>نمونه‌کارت را نشان بده، زمان خالی‌ات را به اشتراک بگذار.</p>
-          <Button asChild>
-            <Link href="/verify?next=owner">ساخت لینک</Link>
-          </Button>
-          <a href="#sample">دیدن صفحه نمونه</a>
-        </div>
-      </section>
-      <section id="sample" className="stack">
-        <h2>استودیو آوا · نمونه غیرقابل رزرو</h2>
-        <div className="row justify-between">
-          <b>اصلاح مو · ۴۵ دقیقه</b>
-          <span>۴۵۰٬۰۰۰ تومان</span>
-        </div>
-        <p>
-          زمان و قیمت مشخص است؟ مشتری ساعت آزاد را انتخاب می‌کند و پس از تأیید
-          شماره، نوبت را ثبت می‌کند.
-        </p>
-        <p>
-          اول باید سفارش را ببینی؟ سؤال‌ها را بپرس و پس از بررسی، قیمت و زمان
-          پیشنهاد بده. با تأیید مشتری نوبت قطعی می‌شود.
-        </p>
-      </section>
-      <section className="stack">
-        <h2>هزینه اشتراک کسب‌وکار</h2>
-        <p>پیش‌نویس رایگان است. مشتری برای رزرو پولی نمی‌پردازد.</p>
-        {tariffs?.length === 2 ? (
-          tariffs.map((t) => (
-            <div key={t.term} className="row justify-between">
-              <strong>{t.term === "month" ? "ماهانه" : "سالانه"}</strong>
-              <b>{toman(t.rial)}</b>
-            </div>
-          ))
-        ) : (
-          <p>تعرفه در دسترس نیست. همچنان می‌توانی پیش‌نویس بسازی.</p>
-        )}
-        <p>
-          پس از تکمیل صفحه و خرید اشتراک، لینک را منتشر کن. تا هفت روز پس از
-          پایان اشتراک فرصت تمدید داری.
-        </p>
-        <Button asChild>
-          <Link href="/verify?next=owner">لینک خودت را بساز</Link>
-        </Button>
-      </section>
-    </main>
-  );
+  return <Landing />;
 }

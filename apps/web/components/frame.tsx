@@ -4,10 +4,6 @@ import type { ReactNode } from "react";
 export function Brand() {
   return (
     <Link href="/" className="brand">
-      <svg width="33" height="28" viewBox="0 0 36 30" aria-hidden="true">
-        <path fill="#2046ed" d="M1 4h10l10 17-4 7h-3L1 7z" />
-        <path fill="#1639ca" d="M14 28 27 4h9L23 28z" />
-      </svg>
       وقتی
     </Link>
   );

@@ -6,7 +6,7 @@ export default defineConfig({
   retries: 0,
   timeout: 45000,
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: `http://localhost:${process.env.LINK_E2E_PORT ?? "3000"}`,
     locale: "fa-IR",
     timezoneId: "Asia/Tehran",
     hasTouch: true,

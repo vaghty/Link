@@ -13,6 +13,8 @@ if [ ! -f .env ]; then
   echo "Created .env with local credentials (not tracked by Git)."
 fi
 docker compose config --quiet
-docker compose up --build -d
+# Migration and worker use the same image as the API. Export that tag once.
+docker compose build api web
+docker compose up --no-build -d --wait --wait-timeout 360
 docker compose ps -a
-echo "Open http://localhost:$(sed -n 's/^WEB_PORT=//p' .env | head -n 1) after web is healthy."
+echo "Open http://localhost:$(sed -n 's/^WEB_PORT=//p' .env | head -n 1)."

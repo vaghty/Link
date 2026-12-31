@@ -4,6 +4,7 @@ import "./style.css";
 import { Providers } from "@/lib/store";
 export const metadata = {
   title: "وقتی، لینک نوبت‌دهی کسب‌وکار شما",
+  icons: { icon: "/icon.png", apple: "/icon-192.png" },
   robots: { index: false, follow: false },
 };
 export const viewport = { themeColor: "#ffffff" };

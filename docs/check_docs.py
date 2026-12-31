@@ -1,5 +1,5 @@
 """Run from docs/. Validate contract, mocks, route map, evidence and local links."""
-import csv,json,re,yaml
+import csv,json,os,re,yaml
 from pathlib import Path
 from openapi_spec_validator import validate
 from jsonschema import Draft202012Validator
@@ -30,8 +30,14 @@ for p in pages:
     assert verb.lower() in api['paths'][endpoint]
 assert json.dumps(pages,ensure_ascii=False) in Path('design/atlas.html').read_text()
 assert len(list(csv.DictReader(open('evidence.csv'))))>=len(pages)
-for p in Path('..').rglob('*.md'):
-    if {"node_modules",".next",".venv"} & set(p.parts): continue
+def markdown_files():
+    for root, dirs, files in os.walk(".."):
+        dirs[:] = [d for d in dirs if d not in {".git", "node_modules", ".next", ".venv"}]
+        for name in files:
+            if name.endswith(".md"):
+                yield Path(root, name)
+
+for p in markdown_files():
     for link in re.findall(r'\]\(([^)]+)\)',p.read_text()):
         if not link.startswith(('https://','http://','#')):
             assert (p.parent/link.split('#')[0]).exists(),(p,link)

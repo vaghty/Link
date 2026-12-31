@@ -1,0 +1,55 @@
+17.11 seed OK
+23505 rejected insert into grants select * from grants
+23505 rejected insert into receipts select * from receipts
+23503 rejected insert into orders(id,bid,term,version,rial
+23503 rejected insert into offerings values(1,2,1,45,45000
+23P01 rejected insert into slots(bid,sid,span,kind) values
+Adjacent slot OK. Same interval, 8 connections, 1 winner.
+Failed move restored original occupancy.
+Restore matched all rows and sequence values in 4 seconds
+accounts|6
+admin_rights|10
+attempts|2
+audit|1
+blobs|0
+bookings|2
+businesses|2
+challenges|0
+commands|0
+deliveries|1
+devices|0
+exceptions|1
+forms|1
+grants|1
+hours|12
+limits|0
+links|0
+media|1
+offerings|2
+orders|2
+outbox|1
+posts|1
+product_events|0
+proposals|1
+receipts|1
+requests|1
+reviews|1
+rules|2
+services|1
+sessions|0
+slots|3
+specialists|3
+tariffs|2
+goose_db_version|5
+link|accounts_id_seq
+link|audit_id_seq
+link|bookings_id_seq
+link|businesses_id_seq
+link|posts_id_seq
+link|proposals_id_seq
+link|requests_id_seq
+link|rules_id_seq
+link|services_id_seq
+link|slots_id_seq
+link|specialists_id_seq
+public|goose_db_version_id_seq

@@ -1,8 +1,6 @@
 import type { ComponentProps } from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { twMerge } from "tailwind-merge";
-import { clsx } from "clsx";
 
 // shadcn/ui Button adapted to the shared Persian touch and focus tokens.
 const variants = cva("btn", {
@@ -34,7 +32,7 @@ export function Button({
       aria-busy={busy || undefined}
       type={asChild ? undefined : (type ?? "button")}
       disabled={busy || disabled}
-      className={twMerge(clsx(variants({ variant }), className))}
+      className={variants({ variant, className })}
       {...rest}
     />
   );

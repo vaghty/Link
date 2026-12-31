@@ -33,6 +33,14 @@ header {
   color: var(--ink);
   gap: 6px;
 }
+/* Frame the mark inside the original 500 × 500 artboard. */
+.brand::before {
+  content: "";
+  width: 1.25em;
+  aspect-ratio: 1;
+  flex: none;
+  background: url("/logo.svg") 51% 47% / 172% no-repeat;
+}
 h1 {
   font-size: 1.75rem;
   line-height: 1.5;
@@ -232,38 +240,6 @@ input.code {
   font-size: 1.35rem;
   font-variant-numeric: tabular-nums;
 }
-.landing {
-  max-width: 1160px;
-  gap: 32px;
-}
-.landing section:not(.hero) {
-  max-width: 680px;
-  width: 100%;
-  margin-inline: auto;
-  padding-block: 32px;
-  border-top: 1px solid var(--line);
-}
-.hero {
-  display: grid;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 0 24px;
-  text-align: center;
-}
-.hero h1 {
-  font-size: clamp(2rem, 4.6vw, 3.6rem);
-  font-weight: 900;
-  line-height: 1.42;
-}
-.poster {
-  position: relative;
-  height: min(34svh, 280px);
-}
-.poster img {
-  height: 100%;
-  width: 100%;
-  object-fit: contain;
-}
 .sheet {
   background: white;
   position: fixed;
@@ -278,22 +254,6 @@ input.code {
   gap: 12px;
   border-radius: 24px 24px 0 0;
 }
-@media (min-width: 760px) {
-  .hero {
-    grid-template-columns: 5fr 7fr;
-    text-align: right;
-    padding-block: 64px;
-  }
-  .poster {
-    order: 2;
-    height: auto;
-    aspect-ratio: 4/3;
-  }
-  .landing {
-    padding-inline: 5vw;
-  }
-}
-
 .otp-boxes {
   position: relative;
   display: block;
