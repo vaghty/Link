@@ -1,100 +1,204 @@
-// Cache only immutable Next assets. A navigation failure never replays an action.
-const cacheName = "vaghty-shell-v1";
-self.addEventListener("activate", (event) =>
+/**
+ * Vaghty Link - Service Worker
+ * Provides offline support, push notifications, and background sync
+ */
+
+const CACHE_NAME = 'vaghty-v1';
+const STATIC_ASSETS = [
+  '/',
+  '/manifest.webmanifest',
+  '/offline',
+];
+
+const CACHE_STRATEGIES = {
+  // Cache first for static assets
+  static: ['/_next/static/', '/public/', '/images/', '/fonts/'],
+  // Network first for API calls
+  networkFirst: ['/api/', '/v1/'],
+  // Stale while revalidate for pages
+  staleWhileRevalidate: ['/'],
+};
+
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    (async () => {
-      for (const name of await caches.keys())
-        if (name.startsWith("vaghty-shell-") && name !== cacheName)
-          await caches.delete(name);
-      await self.clients.claim();
-    })(),
-  ),
-);
-self.addEventListener("fetch", (event) => {
-  const request = event.request,
-    url = new URL(request.url);
-  if (
-    request.method !== "GET" ||
-    url.origin !== self.location.origin ||
-    url.pathname.startsWith("/v1/")
-  )
-    return;
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(
-        () =>
-          new Response(
-            '<!doctype html><html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>وقتی</title><body style="font:18px/2 Tahoma,sans-serif;padding:2rem"><h1>وقتی</h1><p>اتصال اینترنت قطع است. پس از اتصال، وضعیت نوبت یا سفارش را بررسی کن.</p><a href="">تلاش دوباره</a></body></html>',
-            {
-              headers: {
-                "Content-Type": "text/html;charset=utf-8",
-                "Cache-Control": "no-store",
-              },
-              status: 503,
-            },
-          ),
-      ),
-    );
-    return;
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(STATIC_ASSETS);
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      );
+    })
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+
+  // Skip non-GET requests
+  if (request.method !== 'GET') return;
+
+  // Skip cross-origin requests
+  if (url.origin !== location.origin) return;
+
+  // Determine cache strategy
+  let strategy = 'networkFirst';
+  for (const [key, patterns] of Object.entries(CACHE_STRATEGIES)) {
+    if (patterns.some((pattern) => url.pathname.startsWith(pattern))) {
+      strategy = key;
+      break;
+    }
   }
-  if (
-    /^\/_next\/static\/(chunks|media|css)\/[^?]*[.-]?[a-f0-9]{8,}[^?]*\.(woff2|css|js)$/.test(
-      url.pathname,
-    )
-  ) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(cacheName),
-          hit = await cache.match(request);
-        if (hit) return hit;
-        const response = await fetch(request);
-        if (
-          response.ok &&
-          response.headers.get("Cache-Control")?.includes("immutable")
-        )
-          await cache.put(request, response.clone());
-        return response;
-      })(),
-    );
+
+  switch (strategy) {
+    case 'static':
+      event.respondWith(cacheFirst(request));
+      break;
+    case 'networkFirst':
+      event.respondWith(networkFirst(request));
+      break;
+    case 'staleWhileRevalidate':
+      event.respondWith(staleWhileRevalidate(request));
+      break;
+    default:
+      event.respondWith(networkFirst(request));
   }
 });
 
-// Accept data-only FCM messages. The inbox rechecks the current session before
-// disclosing anything. A delayed message must not identify the previous user.
-const internalTarget =
-  /^\/(me|notifications|appointments\/\d+|proposals\/\d+|owner\/requests\/\d+|owner\/orders\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/;
-self.addEventListener("push", (event) => {
-  let data;
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+
   try {
-    data = event.data?.json()?.data;
+    const response = await fetch(request);
+    if (response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(request, response.clone());
+    }
+    return response;
   } catch {
-    return;
+    return new Response('Offline', { status: 503 });
   }
-  if (typeof data?.event !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(data.event))
-    return;
-  const path =
-    typeof data.path === "string" && internalTarget.test(data.path)
-      ? data.path
-      : "/notifications";
+}
+
+async function networkFirst(request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch {
+    const cached = await caches.match(request);
+    if (cached) return cached;
+    return new Response('Offline', { status: 503 });
+  }
+}
+
+async function staleWhileRevalidate(request) {
+  const cached = await caches.match(request);
+  const fetchPromise = fetch(request).then((response) => {
+    if (response.ok) {
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
+    }
+    return response;
+  }).catch(() => cached);
+
+  return cached || fetchPromise;
+}
+
+// Push notification handling
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+
+  const data = event.data.json();
+  const options = {
+    body: data.body || 'شما یک اعلان جدید دارید',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/badge-72.png',
+    vibrate: [200, 100, 200],
+    data: {
+      url: data.url || '/',
+    },
+    actions: [
+      { action: 'open', title: 'باز کردن' },
+      { action: 'close', title: 'بستن' },
+    ],
+    requireInteraction: true,
+  };
+
   event.waitUntil(
-    self.registration.showNotification("وقتی", {
-      body: "اعلان تازه داری. برای مشاهده وارد حساب خودت شو.",
-      dir: "rtl",
-      lang: "fa",
-      tag: data.event,
-      data: { path },
-      icon: "/icon-192.png",
-    }),
+    self.registration.showNotification(data.title || 'وگاتی لینک', options)
   );
 });
-self.addEventListener("notificationclick", (event) => {
+
+self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const path = event.notification.data?.path;
+
+  if (event.action === 'close') return;
+
+  const url = event.notification.data?.url || '/';
   event.waitUntil(
-    self.clients.openWindow(
-      typeof path === "string" && internalTarget.test(path)
-        ? path
-        : "/notifications",
-    ),
+    clients.matchAll({ type: 'window' }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url === url && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(url);
+      }
+    })
   );
 });
+
+// Background sync for offline actions
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'sync-appointments') {
+    event.waitUntil(syncAppointments());
+  }
+});
+
+async function syncAppointments() {
+  // Implement background sync for offline appointment actions
+  const db = await openDB();
+  const pending = await db.getAll('pending-appointments');
+  
+  for (const action of pending) {
+    try {
+      await fetch(action.url, {
+        method: action.method,
+        headers: action.headers,
+        body: action.body,
+      });
+      await db.delete('pending-appointments', action.id);
+    } catch {
+      // Keep for next sync
+    }
+  }
+}
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('vaghty-offline', 1);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains('pending-appointments')) {
+        db.createObjectStore('pending-appointments', { keyPath: 'id', autoIncrement: true });
+      }
+    };
+  });
+}

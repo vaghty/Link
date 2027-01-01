@@ -1,0 +1,258 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: vaghty-postgres
+    environment:
+      POSTGRES_DB: vaghty
+      POSTGRES_USER: vaghty
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+    secrets:
+      - postgres_password
+    networks:
+      - vaghty-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaghty -d vaghty"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Redis for sessions, rate limiting, and delivery queue
+  redis:
+    image: redis:7-alpine
+    container_name: vaghty-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - vaghty-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # MinIO for object storage (media, maps, backups)
+  minio:
+    image: minio/minio:latest
+    container_name: vaghty-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: vaghty
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/minio_password
+    volumes:
+      - minio_data:/data
+    networks:
+      - vaghty-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Go API Server
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: vaghty-api
+    environment:
+      LINK_MODE: real
+      LINK_ENV: production
+      APP_ORIGIN: https://api.vaghty.com
+      ADMIN_ORIGIN: https://admin.vaghty.com
+      LINK_IDENTITY_KEY_FILE: /run/secrets/identity_key
+      LINK_CLIENT_ENC_KEY_FILE: /run/secrets/client_enc_key
+      LINK_CLIENT_FP_KEY_FILE: /run/secrets/client_fp_key
+      VANDAR_KEY_FILE: /run/secrets/vandar_key
+      ZARINPAL_MERCHANT_ID_FILE: /run/secrets/zarinpal_merchant
+      CALLBACK_ORIGIN: https://api.vaghty.com
+      KAVENEGAR_API_KEY_FILE: /run/secrets/kavenegar_api_key
+      KAVENEGAR_SENDER_FILE: /run/secrets/kavenegar_sender
+      KAVENEGAR_TEMPLATE_FILE: /run/secrets/kavenegar_template
+      FCM_SERVICE_ACCOUNT_FILE: /run/secrets/fcm_service_account
+      ADMIN_USERNAME_FILE: /run/secrets/admin_username
+      ADMIN_PASSWORD_HASH_FILE: /run/secrets/admin_password_hash
+      ADMIN_TOTP_SECRET_FILE: /run/secrets/admin_totp_secret
+      DATABASE_URL: postgres://vaghty:${POSTGRES_PASSWORD}@postgres:5432/vaghty?sslmode=disable
+      REDIS_URL: redis://redis:6379
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: vaghty
+      MINIO_SECRET_KEY_FILE: /run/secrets/minio_password
+      MINIO_BUCKET: vaghty-media
+      MINIO_USE_SSL: "false"
+    secrets:
+      - postgres_password
+      - identity_key
+      - client_enc_key
+      - client_fp_key
+      - vandar_key
+      - zarinpal_merchant
+      - kavenegar_api_key
+      - kavenegar_sender
+      - kavenegar_template
+      - fcm_service_account
+      - admin_username
+      - admin_password_hash
+      - admin_totp_secret
+      - minio_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - vaghty-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+
+  # Next.js Web App
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: vaghty-web
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_ORIGIN: https://api.vaghty.com
+      NEXT_PUBLIC_APP_ORIGIN: https://app.vaghty.com
+      NEXT_PUBLIC_ADMIN_ORIGIN: https://admin.vaghty.com
+    depends_on:
+      - api
+    networks:
+      - vaghty-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+
+  # Nginx Reverse Proxy with SSL
+  nginx:
+    image: nginx:alpine
+    container_name: vaghty-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./ssl:/etc/nginx/ssl:ro
+      - nginx_cache:/var/cache/nginx
+    depends_on:
+      - api
+      - web
+    networks:
+      - vaghty-network
+    restart: unless-stopped
+
+  # Background Worker (billing, delivery, etc.)
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile.worker
+    container_name: vaghty-worker
+    environment:
+      LINK_MODE: real
+      LINK_ENV: production
+      APP_ORIGIN: https://api.vaghty.com
+      ADMIN_ORIGIN: https://admin.vaghty.com
+      LINK_IDENTITY_KEY_FILE: /run/secrets/identity_key
+      LINK_CLIENT_ENC_KEY_FILE: /run/secrets/client_enc_key
+      LINK_CLIENT_FP_KEY_FILE: /run/secrets/client_fp_key
+      VANDAR_KEY_FILE: /run/secrets/vandar_key
+      ZARINPAL_MERCHANT_ID_FILE: /run/secrets/zarinpal_merchant
+      CALLBACK_ORIGIN: https://api.vaghty.com
+      KAVENEGAR_API_KEY_FILE: /run/secrets/kavenegar_api_key
+      KAVENEGAR_SENDER_FILE: /run/secrets/kavenegar_sender
+      KAVENEGAR_TEMPLATE_FILE: /run/secrets/kavenegar_template
+      FCM_SERVICE_ACCOUNT_FILE: /run/secrets/fcm_service_account
+      DATABASE_URL: postgres://vaghty:${POSTGRES_PASSWORD}@postgres:5432/vaghty?sslmode=disable
+      REDIS_URL: redis://redis:6379
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: vaghty
+      MINIO_SECRET_KEY_FILE: /run/secrets/minio_password
+      MINIO_BUCKET: vaghty-media
+      MINIO_USE_SSL: "false"
+    secrets:
+      - postgres_password
+      - identity_key
+      - client_enc_key
+      - client_fp_key
+      - vandar_key
+      - zarinpal_merchant
+      - kavenegar_api_key
+      - kavenegar_sender
+      - kavenegar_template
+      - fcm_service_account
+      - minio_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    networks:
+      - vaghty-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.25'
+
+networks:
+  vaghty-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  nginx_cache:
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+  identity_key:
+    file: ./secrets/identity_key.txt
+  client_enc_key:
+    file: ./secrets/client_enc_key.txt
+  client_fp_key:
+    file: ./secrets/client_fp_key.txt
+  vandar_key:
+    file: ./secrets/vandar_key.txt
+  zarinpal_merchant:
+    file: ./secrets/zarinpal_merchant.txt
+  kavenegar_api_key:
+    file: ./secrets/kavenegar_api_key.txt
+  kavenegar_sender:
+    file: ./secrets/kavenegar_sender.txt
+  kavenegar_template:
+    file: ./secrets/kavenegar_template.txt
+  fcm_service_account:
+    file: ./secrets/fcm_service_account.json
+  admin_username:
+    file: ./secrets/admin_username.txt
+  admin_password_hash:
+    file: ./secrets/admin_password_hash.txt
+  admin_totp_secret:
+    file: ./secrets/admin_totp_secret.txt
+  minio_password:
+    file: ./secrets/minio_password.txt

@@ -1,0 +1,222 @@
+# Production Docker Compose Override
+# Usage: docker compose -f compose.yaml -f docker-compose.prod.yml up -d
+
+version: '3.8'
+
+services:
+  # Override for production: remove ports binding to localhost, add secrets
+  api:
+    image: vaghty-link-api:prod
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["/api"]
+    ports: []  # Don't expose to host, only via nginx
+    environment:
+      LINK_MODE: real
+      LINK_ENV: production
+      APP_ORIGIN: https://api.vaghty.com
+      ADMIN_ORIGIN: https://admin.vaghty.com
+      LINK_NOW: "1"
+      MAX_CONNS: "50"
+      OTEL_SERVICE_NAME: link-api
+    secrets:
+      - postgres_password
+      - identity_key
+      - client_enc_key
+      - client_fp_key
+      - vandar_key
+      - zarinpal_merchant
+      - kavenegar_api_key
+      - kavenegar_sender
+      - kavenegar_template
+      - fcm_service_account
+      - admin_username
+      - admin_password_hash
+      - admin_totp_secret
+      - minio_password
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://127.0.0.1:8080/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  worker:
+    image: vaghty-link-worker:prod
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile.worker
+    command: ["/worker"]
+    environment:
+      LINK_MODE: real
+      LINK_ENV: production
+      APP_ORIGIN: https://api.vaghty.com
+      ADMIN_ORIGIN: https://admin.vaghty.com
+      LINK_NOW: "1"
+      OTEL_SERVICE_NAME: link-worker
+    secrets:
+      - postgres_password
+      - identity_key
+      - client_enc_key
+      - client_fp_key
+      - vandar_key
+      - zarinpal_merchant
+      - kavenegar_api_key
+      - kavenegar_sender
+      - kavenegar_template
+      - fcm_service_account
+      - minio_password
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.25'
+    restart: unless-stopped
+
+  web:
+    image: vaghty-link-web:prod
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports: []
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_ORIGIN: https://api.vaghty.com
+      NEXT_PUBLIC_APP_ORIGIN: https://app.vaghty.com
+      NEXT_PUBLIC_ADMIN_ORIGIN: https://admin.vaghty.com
+      PUBLIC_BASE_DOMAIN: vaghty.com
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Production PostgreSQL
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: vaghty
+      POSTGRES_USER: vaghty
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+    secrets:
+      - postgres_password
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1'
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaghty -d vaghty"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Production Redis
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Production MinIO
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: vaghty
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/minio_password
+    volumes:
+      - minio_data:/data
+    secrets:
+      - minio_password
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Nginx Reverse Proxy (Production)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./ssl:/etc/nginx/ssl:ro
+      - nginx_cache:/var/cache/nginx
+    depends_on:
+      - api
+      - web
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.25'
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  nginx_cache:
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+  identity_key:
+    file: ./secrets/identity_key.txt
+  client_enc_key:
+    file: ./secrets/client_enc_key.txt
+  client_fp_key:
+    file: ./secrets/client_fp_key.txt
+  vandar_key:
+    file: ./secrets/vandar_key.txt
+  zarinpal_merchant:
+    file: ./secrets/zarinpal_merchant.txt
+  kavenegar_api_key:
+    file: ./secrets/kavenegar_api_key.txt
+  kavenegar_sender:
+    file: ./secrets/kavenegar_sender.txt
+  kavenegar_template:
+    file: ./secrets/kavenegar_template.txt
+  fcm_service_account:
+    file: ./secrets/fcm_service_account.json
+  admin_username:
+    file: ./secrets/admin_username.txt
+  admin_password_hash:
+    file: ./secrets/admin_password_hash.txt
+  admin_totp_secret:
+    file: ./secrets/admin_totp_secret.txt
+  minio_password:
+    file: ./secrets/minio_password.txt
