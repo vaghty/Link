@@ -23,7 +23,7 @@ type result struct {
 	state        Outcome
 	delay        time.Duration
 	invalidToken bool
- code string
+	code         string
 }
 
 func retryAfter(response *http.Response) time.Duration {
@@ -90,7 +90,7 @@ func (f *fcm) push(ctx context.Context, device string, m Message) result {
 	token, err := f.accessToken(ctx)
 	if err != nil {
 		// A failed token exchange never submits the message.
-		return result{state: Retryable,code:"oauth_unavailable"}
+		return result{state: Retryable, code: "transport_unknown"}
 	}
 	payload, err := json.Marshal(map[string]any{"message": map[string]any{
 		"token":   device,
@@ -109,7 +109,7 @@ func (f *fcm) push(ctx context.Context, device string, m Message) result {
 	token.SetAuthHeader(req)
 	response, err := f.http.Do(req)
 	if err != nil {
-		return result{state: Unknown,code:"transport_unknown"}
+		return result{state: Unknown, code: "transport_unknown"}
 	}
 	defer response.Body.Close()
 	var body struct {

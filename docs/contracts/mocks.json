@@ -706,6 +706,7 @@
   "get_owner_bid_subscription": {
     "request": null,
     "response": {
+      "synthetic": true,
       "status": "active",
       "orders": [
         {

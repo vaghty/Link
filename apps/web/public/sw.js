@@ -58,3 +58,43 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// Accept data-only FCM messages. The inbox rechecks the current session before
+// disclosing anything. A delayed message must not identify the previous user.
+const internalTarget =
+  /^\/(me|notifications|appointments\/\d+|proposals\/\d+|owner\/requests\/\d+|owner\/orders\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/;
+self.addEventListener("push", (event) => {
+  let data;
+  try {
+    data = event.data?.json()?.data;
+  } catch {
+    return;
+  }
+  if (typeof data?.event !== "string" || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(data.event))
+    return;
+  const path =
+    typeof data.path === "string" && internalTarget.test(data.path)
+      ? data.path
+      : "/notifications";
+  event.waitUntil(
+    self.registration.showNotification("وقتی", {
+      body: "اعلان تازه داری. برای مشاهده وارد حساب خودت شو.",
+      dir: "rtl",
+      lang: "fa",
+      tag: data.event,
+      data: { path },
+      icon: "/icon-192.png",
+    }),
+  );
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const path = event.notification.data?.path;
+  event.waitUntil(
+    self.clients.openWindow(
+      typeof path === "string" && internalTarget.test(path)
+        ? path
+        : "/notifications",
+    ),
+  );
+});

@@ -36,6 +36,13 @@ type Provider interface {
 	Send(context.Context, Message) Outcome
 }
 
+// Remote adapters expose typed provider responses to the worker while synthetic
+// providers only supply a channel outcome.
+type remoteProvider interface {
+	Provider
+	dispatch(context.Context, Message) result
+}
+
 // Synthetic acknowledges receipt by a fake service only. It never simulates
 // delivery to a person or forwards data to a third party.
 type Synthetic struct{}
@@ -85,7 +92,7 @@ func (w Worker) prepare(ctx context.Context, e event) ([]destinationKey, error) 
 		}
 		// A worker died between dispatch and its acknowledgement. Without
 		// an authoritative receipt, retrying might notify the same user twice.
-		if _, err := tx.Exec(ctx, `UPDATE deliveries SET state='unknown',failure_code='abandoned_send' WHERE event=$1 AND state='sending'`, e.id); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE deliveries SET state='unknown',failure_code='transport_unknown' WHERE event=$1 AND state='sending'`, e.id); err != nil {
 			return err
 		}
 		allowed, err := e.eligible(ctx, tx, now)
@@ -93,7 +100,7 @@ func (w Worker) prepare(ctx context.Context, e event) ([]destinationKey, error) 
 			return err
 		}
 		if !allowed {
-			_, err = tx.Exec(ctx, "UPDATE deliveries SET state='skipped',failure_code='stale_event' WHERE event=$1 AND state IN ('queued','retryable')", e.id)
+			_, err = tx.Exec(ctx, "UPDATE deliveries SET state='skipped',failure_code='stale' WHERE event=$1 AND state IN ('queued','retryable')", e.id)
 			return err
 		}
 		// Freeze the destination set once. A device linked later must not
@@ -139,19 +146,30 @@ func sendSMS(topic string) bool {
 }
 
 func (r result) reason() any {
-    if r.invalidToken { return "unregistered" }
-    if r.code!="" { return r.code }
-    switch r.state {
-    case Unknown: return "ambiguous_response"
-    case Retryable: return "temporary_failure"
-    case Failed: return "provider_rejected"
-    case Skipped: return "stale_destination"
-    }
-    return nil
+	if r.invalidToken {
+		return "unregistered"
+	}
+	if r.code != "" {
+		return r.code
+	}
+	switch r.state {
+	case Unknown:
+		return "transport_unknown"
+	case Retryable:
+		return "transport_unknown"
+	case Failed:
+		return "provider_rejected"
+	case Skipped:
+		return "stale"
+	}
+	return nil
 }
+
+var errDeferred = errors.New("delivery deferred")
 
 func (w Worker) dispatch(ctx context.Context, e event, d destinationKey) error {
 	send := false
+	deferred := false
 	message := Message{Event: e.id, Recipient: e.recipient, Channel: d.Channel, Target: d.Target, Title: titles[e.topic], Path: destination(e.entity, e.role)}
 	err := pgx.BeginFunc(ctx, w.Pool, func(tx pgx.Tx) error {
 		now := w.Now()
@@ -177,6 +195,16 @@ func (w Worker) dispatch(ctx context.Context, e event, d destinationKey) error {
 				return err
 			}
 		}
+		if _, real := w.Provider.(remoteProvider); allowed && real {
+			available, err := reserveSlot(ctx, tx, d.Channel)
+			if err != nil {
+				return err
+			}
+			if !available {
+				deferred = true
+				return deferForQuota(ctx, tx, e, now)
+			}
+		}
 		if allowed {
 			// Extend before each network call so multi-device fanout can outlive the original lease.
 			if _, err := tx.Exec(ctx, "UPDATE outbox SET lease_until=$2 WHERE id=$1", e.id, now.Add(30*time.Second)); err != nil {
@@ -185,12 +213,15 @@ func (w Worker) dispatch(ctx context.Context, e event, d destinationKey) error {
 		}
 		tag, err := tx.Exec(ctx, `UPDATE deliveries
             SET state=CASE WHEN $5 THEN 'sending' ELSE 'skipped' END,
-            failure_code=CASE WHEN $5 THEN NULL ELSE 'stale_destination' END,tries=tries+CASE WHEN $5 THEN 1 ELSE 0 END
+            failure_code=CASE WHEN $5 THEN NULL ELSE 'stale' END,tries=tries+CASE WHEN $5 THEN 1 ELSE 0 END
             WHERE event=$1 AND recipient=$2 AND channel=$3 AND target=$4 AND state IN ('queued','retryable')`,
 			e.id, e.recipient, d.Channel, d.Target, allowed)
 		send = allowed && tag.RowsAffected() == 1
 		return err
 	})
+	if deferred && err == nil {
+		return errDeferred
+	}
 	if err != nil || !send {
 		return err
 	}
@@ -198,7 +229,7 @@ func (w Worker) dispatch(ctx context.Context, e event, d destinationKey) error {
 	remote, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	var response result
-	if real, ok := w.Provider.(*providers); ok {
+	if real, ok := w.Provider.(remoteProvider); ok {
 		response = real.dispatch(remote, message)
 	} else {
 		response.state = w.Provider.Send(remote, message)
@@ -209,7 +240,7 @@ func (w Worker) dispatch(ctx context.Context, e event, d destinationKey) error {
 		response.state = Unknown
 	}
 	if response.delay > 15*time.Minute {
-        response.code="retry_window_exceeded"
+		response.code = "retry_exhausted"
 		response.state = Failed
 	}
 	return pgx.BeginFunc(ctx, w.Pool, func(tx pgx.Tx) error {
@@ -218,7 +249,7 @@ func (w Worker) dispatch(ctx context.Context, e event, d destinationKey) error {
 		}
 		if response.invalidToken {
 			// Only remove the rejected registration. A concurrent refresh may have replaced it.
-			_, err := tx.Exec(ctx, `UPDATE devices SET disabled_at=$3,token_cipher=NULL WHERE id=$1 AND token_ref=$2`, d.Target, message.fingerprint, w.Now())
+			_, err := tx.Exec(ctx, `UPDATE devices SET disabled_at=$3,token_cipher=NULL,token_ref='revoked:'||id::text WHERE id=$1 AND token_ref=$2`, d.Target, message.fingerprint, w.Now())
 			if err != nil {
 				return err
 			}
@@ -258,13 +289,15 @@ func (w Worker) RunOnce(ctx context.Context) (bool, error) {
 		return true, err
 	}
 	for _, dest := range dests {
-		if err := w.dispatch(ctx, e, dest); err != nil {
+		if err := w.dispatch(ctx, e, dest); errors.Is(err, errDeferred) {
+			return true, nil
+		} else if err != nil {
 			return true, err
 		}
 	}
 	now := w.Now()
 	var jitter time.Duration
-	if _, ok := w.Provider.(*providers); ok {
+	if _, ok := w.Provider.(remoteProvider); ok {
 		jitter = time.Duration(rand.IntN(5000)) * time.Millisecond
 	}
 	_, err = w.Pool.Exec(ctx, `WITH pending AS (

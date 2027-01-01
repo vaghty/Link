@@ -125,7 +125,7 @@ function Plans({ bid }: { bid: number }) {
           ) : (
             <>
               <label>
-                درگاه آزمایشی
+                {sub.synthetic ? "درگاه آزمایشی" : "درگاه پرداخت"}
                 <select
                   value={gateway || ""}
                   onChange={(e) =>
@@ -139,7 +139,9 @@ function Plans({ bid }: { bid: number }) {
                   <option value="zarinpal">زرین‌پال</option>
                 </select>
               </label>
-              <p>این خرید آزمایشی است و برداشتی انجام نمی‌شود.</p>
+              {sub.synthetic && (
+                <p>این خرید آزمایشی است و برداشتی انجام نمی‌شود.</p>
+              )}
               {feedback}
               <Button
                 busy={pending}
@@ -195,10 +197,30 @@ function Order({ id }: { id: string }) {
         await api.GET("/orders/{order}", { params: { path: { order: id } } }),
       ),
     gcTime: 0,
+    refetchInterval: ({ state }) =>
+      !state.error &&
+      state.data?.state === "pending" &&
+      !state.data.redirect &&
+      state.dataUpdateCount < 10
+        ? 2500
+        : false,
   });
   const o = order.data;
   if (!o || order.error)
     return <Recovery error={order.error} retry={order.refetch} />;
+  // Only the owner's authenticated order read can supply a checkout URL.
+  // Never turn an ambiguous settlement or a return parameter into navigation.
+  const checkout =
+    o.state === "pending" &&
+    o.redirect &&
+    ((o.gateway === "vandar" &&
+      /^https:\/\/ipg\.vandar\.io\/v4\/[a-zA-Z0-9_-]+$/.test(o.redirect)) ||
+      (o.gateway === "zarinpal" &&
+        /^https:\/\/payment\.zarinpal\.com\/pg\/StartPay\/[a-zA-Z0-9_-]+$/.test(
+          o.redirect,
+        )))
+      ? o.redirect
+      : null;
   return (
     <>
       <h2>اشتراک {o.term && period[o.term]}</h2>
@@ -207,10 +229,15 @@ function Order({ id }: { id: string }) {
         شماره سفارش <bdi>{o.order}</bdi>
       </p>
       <strong role="status" className="note">
-        {states[o.state]}
+        {checkout ? "در انتظار پرداخت" : states[o.state]}
       </strong>
+      {checkout && (
+        <a className="btn primary" referrerPolicy="origin" href={checkout}>
+          ادامه پرداخت در درگاه
+        </a>
+      )}
       {feedback}
-      {["checking", "pending"].includes(o.state) && (
+      {!checkout && ["checking", "pending"].includes(o.state) && (
         <Button
           busy={pending}
           onClick={() =>

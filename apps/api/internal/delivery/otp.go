@@ -22,7 +22,14 @@ func (w Worker) dispatchOTP(ctx context.Context, e event) error {
 		if err := e.active(ctx, tx, now); err != nil {
 			return err
 		}
-		err := tx.QueryRow(ctx, `UPDATE challenges SET otp_state='sending',otp_tries=otp_tries+1
+		available, err := reserveSlot(ctx, tx, "sms")
+		if err != nil {
+			return err
+		}
+		if !available {
+			return deferForQuota(ctx, tx, e, now)
+		}
+		err = tx.QueryRow(ctx, `UPDATE challenges SET otp_state='sending',otp_tries=otp_tries+1
    WHERE id=$1 AND otp_state IN ('queued','retryable') AND otp_tries<2
    AND NOT used AND expires>$2 AND sent_at IS NULL AND otp_ciphertext IS NOT NULL
    RETURNING mobile,otp_ciphertext,otp_tries`, e.entity, now).Scan(&mobile, &sealed, &tries)

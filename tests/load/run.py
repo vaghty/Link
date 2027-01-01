@@ -8,6 +8,7 @@ import http.client
 import json
 import math
 import os
+import signal
 from pathlib import Path
 import platform
 import socket
@@ -18,18 +19,16 @@ import time
 import uuid
 from collections import Counter, defaultdict
 
-import psycopg
-from psycopg.conninfo import conninfo_to_dict
+from local import (API_POOL, WORKER_POOL, MAX_DATABASE_BYTES, MAX_RSS_BYTES, MAX_QUEUE,
+                   MAX_QUEUE_AGE, Monitor, database, process, require)
 
 ROOT = Path(__file__).resolve().parents[2]
 NOW = "2027-01-03T08:00:00Z"
 HOST = "127.0.0.1"
-BUDGET = 12
-
-
-def require(condition, reason):
-    if not condition:
-        raise RuntimeError(reason)
+STAGES = (10, 25, 50, 100)
+TOPOLOGIES = (1, 2, 4)
+REPETITIONS = (1, 2)
+MAX_INFLIGHT = 48
 
 
 def git(*args):
@@ -39,7 +38,9 @@ def git(*args):
 def source_digest():
     # Recheck this digest before attributing evidence to a newer Git commit.
     digest=hashlib.sha256()
-    sources=[ROOT/"go.mod", ROOT/"go.sum"]
+    sources=[ROOT/"go.mod", ROOT/"go.sum", ROOT/"database/seed.sql", ROOT/"docs/data/seed.sql",
+             ROOT/"tests/load/run.py", ROOT/"tests/load/local.py", ROOT/"tests/load/fixture.sql"]
+    sources.extend(sorted((ROOT/"database/migrations").glob("*.sql")))
     for path in sorted((ROOT/"apps/api").rglob("*")):
         if path.is_file() and not path.name.endswith("_test.go"):
             sources.append(path)
@@ -47,23 +48,6 @@ def source_digest():
         digest.update(str(path.relative_to(ROOT)).encode()+b"\0")
         digest.update(hashlib.sha256(path.read_bytes()).digest())
     return digest.hexdigest()
-
-
-def prepare(dsn):
-    config = conninfo_to_dict(dsn)
-    host = config.get("host", "")
-    require(config.get("dbname") == "link_load" and
-            (host in ("127.0.0.1", "localhost", "::1") or host.startswith("/tmp/")) and
-            not set(config).difference({"dbname","host","port","user","password","sslmode"}),
-            "LOAD_DATABASE_URL must be an explicit local link_load database")
-    db = psycopg.connect(dsn, autocommit=True)
-    db.execute("set search_path=link,public")
-    ready, = db.execute("""select current_database()='link_load' and
-        (inet_server_addr() is null or inet_server_addr() in ('127.0.0.1','::1')) and
-        (select count(*)=2 from accounts where mobile in ('test:owner','test:customer')) and
-        not exists(select from accounts where mobile not like 'test:%%')""").fetchone()
-    require(ready, "only the isolated synthetic database is eligible")
-    return db
 
 
 def fixture(db):
@@ -109,35 +93,23 @@ def call(port, path, session=None, body=None, key=None):
 
 @contextlib.contextmanager
 def replicas(binary, dsn, count):
-    children={}
-    try:
+    children = {}
+    with contextlib.ExitStack() as stack:
         for _ in range(count):
             with socket.socket() as sock:
-                sock.bind((HOST,0))
-                port=sock.getsockname()[1]
-            # Deliberately omit ambient provider, telemetry and payment settings.
-            env={"LINK_MODE":"synthetic","LINK_NOW":NOW,"DATABASE_URL":dsn,
-                 "MAX_CONNS":str(BUDGET//count),"ADDR":f"{HOST}:{port}"}
-            child=subprocess.Popen([binary],env=env,cwd=ROOT,stdout=subprocess.DEVNULL,
-                                   stderr=subprocess.DEVNULL)
-            children[port]=child
+                sock.bind((HOST, 0))
+                port = sock.getsockname()[1]
+            child = stack.enter_context(process(binary, dsn, API_POOL // count,
+                                                ADDR=f"{HOST}:{port}", LINK_NOW=NOW))
+            children[port] = child
             for _ in range(200):
-                require(child.poll() is None,"replica exited during startup")
-                if call(port,"/ready")[0]==204:
+                require(child.poll() is None, "replica exited during startup")
+                if call(port, "/ready")[0] == 204:
                     break
                 time.sleep(.05)
             else:
                 raise RuntimeError("replica not ready")
         yield children
-    finally:
-        for child in children.values():
-            if child.poll() is None:
-                child.terminate()
-                try:
-                    child.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    child.kill()
-                    child.wait()
 
 
 def issue(kind,port,page,sessions,index):
@@ -186,51 +158,97 @@ def summarize(results):
             "p99_ms":percentile(samples,.99)}
 
 
-def step(db,pages,sessions,ports,counters,rps,seconds):
-    mix=["profile","slots","profile","reserve","profile","request","profile","slots","admin","profile",
-         "profile","slots","profile","reserve","profile","request","profile","slots","slots","profile"]
-    before=db.execute("select count(*) from outbox where done_at is null and due<=%s",(NOW,)).fetchone()[0]
-    samples=[]
-    jobs=[]
-    start=time.monotonic()
-    next_probe=start
-    with futures.ThreadPoolExecutor(max_workers=48) as pool:
-        for i in range(rps*seconds):
-            time.sleep(max(0,start+i/rps-time.monotonic()))
-            if time.monotonic()>=next_probe:
-                samples.append(db.execute("""select count(*),count(*) filter (where wait_event_type='Lock')
-                    from pg_stat_activity where datname=current_database() and pid<>pg_backend_pid()""").fetchone())
-                next_probe+=.25
-            kind=mix[i%len(mix)]
-            index=counters[kind]
-            counters[kind]+=1
-            # Rotate peers independently of the workload mix.
-            port=ports[(i+i//20)%len(ports)]
-            page=pages[index%len(pages)]
-            jobs.append((kind,pool.submit(issue,kind,port,page,sessions,index)))
-    elapsed=time.monotonic()-start
-    results=defaultdict(list)
-    for kind,job in jobs:
-        status,data,latency=job.result()
-        if status==200:
-            if kind=="reserve":
-                require(data.get("state")=="confirmed" and data.get("rial")==4500000,"invalid booking")
-                counters["booked"]+=1
-            if kind=="request":
-                require(data.get("state")=="pending","invalid request")
-                counters["submitted"]+=1
-        elif status==409 and data.get("code")=="SLOT_TAKEN":
-            counters["conflicts"]+=1
-        else:
-            counters["errors"]+=1
-        results[kind].append((status,latency))
-    validate(db,pages,counters["booked"],counters["submitted"])
-    pending=db.execute("select count(*) from outbox where done_at is null and due<=%s",(NOW,)).fetchone()[0]
-    return {"target_rps":rps,"duration_s":seconds,"elapsed_s":round(elapsed,3),
-            "throughput_rps":round(len(jobs)/max(elapsed,seconds),2),
-            "samples":len(jobs),"db_probes":len(samples),"db_connections_peak":max(p[0] for p in samples),
-            "db_lock_waiters_peak":max(p[1] for p in samples),"pending_delta":pending-before,
-            "routes":{k:summarize(v) for k,v in results.items()}}
+def validate_delivery(db, pages, booked, submitted):
+    # A finished outbox row alone does not establish delivery. Check the
+    # intended recipient and exactly one inbox and SMS outcome for each event.
+    bids = [page[0] for page in pages]
+    counts = db.execute("""WITH expected AS (
+        SELECT 'booking:'||b.id AS entity, 'booking.confirmed' AS topic, u.recipient
+        FROM bookings b CROSS JOIN LATERAL (VALUES (b.customer), (1::bigint)) u(recipient)
+        WHERE b.bid=ANY(%s)
+        UNION ALL
+        SELECT 'request:'||id, 'request.submitted', 1 FROM requests WHERE bid=ANY(%s)
+    )
+    SELECT count(*), count(o.done_at), count(i.event), count(s.event)
+    FROM expected e LEFT JOIN outbox o USING(entity,topic,recipient)
+    LEFT JOIN deliveries i ON i.event=o.id AND i.recipient=e.recipient
+        AND i.channel='inbox' AND i.state='delivered' AND i.tries=1
+    LEFT JOIN deliveries s ON s.event=o.id AND s.recipient=e.recipient
+        AND s.channel='sms' AND s.state='accepted' AND s.tries=1""", (bids, bids)).fetchone()
+    require(counts == (2*booked+submitted,)*4, f"mismatched synthetic delivery effects {counts}")
+    grants, = db.execute("SELECT count(*) FROM grants WHERE bid=ANY(%s)", (bids,)).fetchone()
+    require(grants == 100, "unexpected change to subscription grants")
+    return {"expected": counts[0], "finished": counts[1], "inbox": counts[2],
+            "sms_accepted": counts[3]}
+
+
+def step(db, pages, sessions, children, worker, counters, rps, seconds):
+    mix = ["profile","slots","profile","reserve","profile","request","profile","slots","admin","profile",
+           "profile","slots","profile","reserve","profile","request","profile","slots","slots","profile"]
+    ports = list(children)
+    monitor = Monitor(db, [*children.values(), worker], NOW)
+    results = defaultdict(list)
+    pending = {}
+    sent = round(rps * seconds)
+    require(sent % len(mix) == 0, "incomplete workload mix")
+    conflicts = counters["conflicts"]
+
+    def collect(done):
+        for job in done:
+            kind, bid = pending.pop(job)
+            status, data, latency = job.result()
+            results[kind].append((status, latency))
+            if status == 200:
+                if kind == "reserve":
+                    require(data.get("state") == "confirmed" and data.get("rial") == 4500000
+                            and data.get("bid") == bid, "invalid booking")
+                    counters["booked"] += 1
+                elif kind == "request":
+                    require(data.get("state") == "pending" and data.get("bid") == bid, "invalid request")
+                    counters["submitted"] += 1
+                elif kind == "profile":
+                    require(data["business"]["bid"] == bid, "incorrect public profile")
+                elif kind == "admin":
+                    require(len(data) == 1 and data[0]["bid"] == bid, "incorrect admin search")
+                else:
+                    require(isinstance(data, list), "invalid availability")
+            elif status == 409 and kind == "reserve" and data.get("code") == "SLOT_TAKEN":
+                counters["conflicts"] += 1
+            else:
+                counters["errors"] += 1
+                raise RuntimeError(f"unexpected {kind} HTTP status {status}")
+
+    start = next_probe = time.monotonic()
+    with futures.ThreadPoolExecutor(max_workers=MAX_INFLIGHT) as pool:
+        for i in range(sent):
+            time.sleep(max(0, start + i/rps - time.monotonic()))
+            collect([job for job in pending if job.done()])
+            require(len(pending) < MAX_INFLIGHT, "in-flight request ceiling reached")
+            if time.monotonic() >= next_probe:
+                monitor.poll()
+                next_probe = time.monotonic() + .25
+            kind = mix[i % len(mix)]
+            index = counters[kind]
+            counters[kind] += 1
+            port = ports[(i+i//20) % len(ports)]
+            page = pages[index % len(pages)]
+            pending[pool.submit(issue, kind, port, page, sessions, index)] = (kind, page[0])
+        while pending:
+            done, _ = futures.wait(pending, timeout=.25, return_when=futures.FIRST_COMPLETED)
+            collect(done)
+            if time.monotonic() >= next_probe:
+                monitor.poll()
+                next_probe = time.monotonic() + .25
+        # Preserve the final pacing interval even on a very fast localhost.
+        time.sleep(max(0, start + seconds - time.monotonic()))
+    elapsed = time.monotonic() - start
+    usage = monitor.finish()
+    validate(db, pages, counters["booked"], counters["submitted"])
+    delivery = validate_delivery(db, pages, counters["booked"], counters["submitted"])
+    return {"target_rps": rps, "duration_s": seconds, "elapsed_s": round(elapsed, 3),
+            "throughput_rps": round(sent/elapsed, 2), "samples": sent, **usage,
+            "conflicts": counters["conflicts"]-conflicts, "delivery_cumulative": delivery,
+            "routes": {kind: summarize(rows) for kind, rows in results.items()}}
 
 
 def race(db,ports):
@@ -325,72 +343,155 @@ def crash(db,children):
     return {"aborted_while_locked":True,"replay_status":status,"bookings":1,"elapsed_ms":round(elapsed,2)}
 
 
-def run(binary,dsn,db,full,path,source):
-    report={
-        "profile":"full" if full else "smoke","reviewer":"Codex (calendar agent)",
-        "started":dt.datetime.now(dt.timezone.utc).isoformat(),
-        "command":"python tests/load/run.py"+(" --full" if full else ""),
-        "git_head":git("rev-parse","HEAD"),
-        "server_tree_dirty":bool(git("status","--porcelain","--","apps/api","go.mod","go.sum")),
-        "api_source_sha256":source,
-        "binary_sha256":hashlib.sha256(Path(binary).read_bytes()).hexdigest(),
-        "host":platform.system()+" "+platform.release(),"python":platform.python_version(),
-        "postgres":db.info.server_version,"db_pool_total":BUDGET,"clock":NOW,
-        "worker":"off","pages":100,"runs":[],"complete":False,
+def plan(profile):
+    if profile == "quick":
+        # A complete block per rate. This is only a harness check.
+        return [("warmup", 10, 2)] + [("step", r, 20/r) for r in STAGES]
+    full = profile == "full"
+    return [("warmup", 10, 300 if full else 2)] + [
+        ("step", r, 600 if full else 4) for r in STAGES]
+
+
+def check(report, profile, source):
+    require(report["profile"] == profile and report["complete"], "incomplete or wrong profile")
+    require(report["source_sha256"] == source, "API, worker, migrations or workload changed")
+    require(report["worker"] == "synthetic" and report["pages"] == 100 and
+            report["api_pool"] == API_POOL and report["worker_pool"] == WORKER_POOL,
+            "unexpected workload configuration")
+    require(len(report["contention"]) == 3 and report["recovery"]["bookings"] == 1
+            and sum(report["consent_races"].values()) == 6, "missing contention drills")
+    expected = [(i, n) for i in REPETITIONS for n in TOPOLOGIES]
+    require([(r["repetition"], r["replicas"]) for r in report["runs"]] == expected,
+            "missing topology or repetition")
+    for run_record in report["runs"]:
+        rows = run_record["samples"]
+        require([(s["label"], s["target_rps"], s["duration_s"]) for s in rows] == plan(profile),
+                "incomplete stage sequence")
+        for stage in rows:
+            n = stage["samples"]
+            require(n == round(stage["duration_s"] * stage["target_rps"]), "sample count mismatch")
+            for route, share in {"profile": 10, "slots": 5, "reserve": 2, "request": 2, "admin": 1}.items():
+                detail = stage["routes"][route]
+                require(detail["samples"] == n*share//20 and sum(detail["status"].values()) == detail["samples"],
+                        "route mix mismatch")
+                allowed = {"200", "409"} if route == "reserve" else {"200"}
+                require(set(map(str, detail["status"])) <= allowed, "unexpected status")
+            deliveries = stage["delivery_cumulative"]
+            require(deliveries["expected"] > 0 and len(set(deliveries.values())) == 1,
+                    "delivery check failed")
+
+
+def run(binaries, profile, path, source):
+    migrate = binaries.get("migrate")
+    report = {
+        "profile": profile, "started": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "command": "python tests/load/run.py" + (" --isolated" if migrate else "") +
+                   (" --"+profile if profile != "smoke" else ""),
+        "git_head": git("rev-parse", "HEAD"),
+        "tree_dirty": bool(git("status", "--porcelain", "--", "apps/api", "go.mod", "go.sum",
+                               "database", "tests/load", "docs/data/seed.sql")),
+        "source_sha256": source,
+        "binary_sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest()
+                          for name, path in binaries.items()},
+        "host": platform.system()+" "+platform.release(), "python": platform.python_version(),
+        "go": subprocess.check_output(["go", "version"], text=True).strip(),
+        "fresh_database_per_topology": bool(migrate), "api_pool": API_POOL,
+        "worker_pool": WORKER_POOL, "observer_connections": 1, "clock": NOW,
+        "worker": "synthetic", "pages": 100, "runs": [], "complete": False,
+        "provider_delay_configured_ms": 0, "edge": False,
+        "ceilings": {"database_bytes": MAX_DATABASE_BYTES, "children_rss_bytes": MAX_RSS_BYTES,
+                     "ready_events": MAX_QUEUE, "observed_queue_age_s": MAX_QUEUE_AGE,
+                     "inflight": MAX_INFLIGHT},
     }
+
     def checkpoint():
-        tmp=path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
-        tmp.replace(path)
+        with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as out:
+            json.dump(report, out, indent=2, ensure_ascii=False)
+            out.write("\n")
+        Path(out.name).replace(path)
+
     checkpoint()
-    with replicas(binary,dsn,2) as children:
-        report["contention"]=[race(db,list(children)) for _ in range(3)]
-        report["consent_races"]=decisions(db,list(children))
-        report["recovery"]=crash(db,children)
-    print("contention and peer recovery passed",flush=True)
-    checkpoint()
-    for repetition in [1,2]:
-        for count in [1,2,4]:
-            pages,sessions=fixture(db)
-            counters=Counter()
-            record={"repetition":repetition,"replicas":count,"samples":[]}
-            report["runs"].append(record)
-            with replicas(binary,dsn,count) as children:
-                for label,rps,duration in [("warmup",10,300 if full else 2)]+[
-                    ("step",r,600 if full else 4) for r in [10,25,50,100]]:
-                    result=step(db,pages,sessions,list(children),counters,rps,duration)
-                    result.update(label=label)
-                    record["samples"].append(result)
-                    record["counts"]=dict(counters)
-                    checkpoint()
-                    print(repetition,count,label,rps,result["routes"]["reserve"]["p95_ms"],
-                          "errors",counters["errors"],flush=True)
-                    require(counters["errors"]==0,"inspect unsuccessful statuses in latest step")
-    report.update(complete=True,finished=dt.datetime.now(dt.timezone.utc).isoformat())
-    checkpoint()
+    try:
+        with database(migrate) as (db, dsn), replicas(binaries["server"], dsn, 2) as children:
+            report["postgres"] = db.info.server_version
+            report["contention"] = [race(db, list(children)) for _ in range(3)]
+            report["consent_races"] = decisions(db, list(children))
+            report["recovery"] = crash(db, children)
+        print("contention and peer recovery passed", flush=True)
+        checkpoint()
+        for repetition in REPETITIONS:
+            for count in TOPOLOGIES:
+                record = {"repetition": repetition, "replicas": count, "samples": []}
+                report["runs"].append(record)
+                counters = Counter()
+                with database(migrate) as (db, dsn), replicas(binaries["server"], dsn, count) as children, \
+                     process(binaries["worker"], dsn, WORKER_POOL, LINK_NOW=NOW) as worker:
+                    pages, sessions = fixture(db)
+                    for label, rps, seconds in plan(profile):
+                        report["current_stage"] = [repetition, count, label, rps]
+                        checkpoint()
+                        result = step(db, pages, sessions, children, worker, counters, rps, seconds)
+                        result.update(label=label)
+                        record["samples"].append(result)
+                        record["counts"] = dict(counters)
+                        checkpoint()
+                        print(repetition, count, label, rps, "reservation p95 ms",
+                              result["routes"]["reserve"]["p95_ms"], "queue peak",
+                              result["queue_peak"], flush=True)
+        require(source == source_digest(), "source changed during workload")
+        report.pop("current_stage")
+        report.update(complete=True, finished=dt.datetime.now(dt.timezone.utc).isoformat())
+        check(report, profile, source)
+    except BaseException as exc:
+        # Never include database connection strings, provider bodies or cookies.
+        reason = str(exc) if type(exc) is RuntimeError else type(exc).__name__
+        report.update(complete=False, stopped=dt.datetime.now(dt.timezone.utc).isoformat(),
+                      stop_reason=reason)
+        raise
+    finally:
+        checkpoint()
+
+
+def stop(signum, frame):
+    raise KeyboardInterrupt
 
 
 def main():
-    cli=argparse.ArgumentParser()
-    cli.add_argument("--full",action="store_true",help="run two complete 45-minute tests per topology")
-    cli.add_argument("--check",action="store_true",help="verify API source matches existing report")
-    options=cli.parse_args()
-    output=ROOT/"docs/execution/load"/("full.json" if options.full else "smoke.json")
-    output.parent.mkdir(exist_ok=True,parents=True)
-    source=source_digest()
+    cli = argparse.ArgumentParser()
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--full", action="store_true", help="two 45-minute passes per topology")
+    mode.add_argument("--quick", action="store_true", help="one 20-request block per stage")
+    cli.add_argument("--isolated", action="store_true", help="create private disposable PostgreSQL clusters")
+    cli.add_argument("--check", action="store_true", help="verify recorded source and workload")
+    cli.add_argument("--output", type=Path, help="report path, outside the source tree by default")
+    options = cli.parse_args()
+    profile = "full" if options.full else "quick" if options.quick else "smoke"
+    output = options.output or ROOT/".local"/"load"/(profile+".json")
+    source = source_digest()
     if options.check:
-        report=json.loads(output.read_text())
-        require(report["complete"],"incomplete run")
-        require(report["api_source_sha256"]==source,"stale API build")
-        print("API source matches the recorded run.")
+        report = json.loads(output.read_text())
+        check(report, profile, source)
+        if options.isolated:
+            require(report["fresh_database_per_topology"], "expected isolated clusters")
+        print(f"{profile} source and workload checks passed: {output}")
         return
-    dsn=os.environ["LOAD_DATABASE_URL"]
-    with prepare(dsn) as db, tempfile.TemporaryDirectory() as directory:
-        binary=Path(directory)/"server"
-        subprocess.run(["go","build","-o",binary,"./apps/api/cmd/server"],cwd=ROOT,check=True)
-        require(source==source_digest(),"API changed during build")
-        run(binary,dsn,db,options.full,output,source)
+    require(platform.system() == "Linux" and Path("/proc/self/stat").exists(),
+            "Linux /proc accounting is required")
+    require(options.isolated or os.environ.get("LOAD_DATABASE_URL"),
+            "use --isolated or supply a dedicated local link_load database")
+    require(output.suffix == ".json", "report output must be a JSON file")
+    output.parent.mkdir(exist_ok=True, parents=True)
+    signal.signal(signal.SIGTERM, stop)
+    with tempfile.TemporaryDirectory() as directory:
+        commands = ["server", "worker"] + (["migrate"] if options.isolated else [])
+        binaries = {name: Path(directory)/name for name in commands}
+        for name, binary in binaries.items():
+            subprocess.run(["go", "build", "-p", "2", "-o", binary, "./apps/api/cmd/"+name],
+                           cwd=ROOT, check=True)
+        require(source == source_digest(), "source changed during build")
+        run(binaries, profile, output, source)
+        print("report:", output)
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()

@@ -120,7 +120,7 @@ func (p *providers) dispatch(ctx context.Context, m Message) result {
 		}
 		device, err := p.openToken(m.Target, sealed)
 		if err != nil {
-			return result{state: Failed,code:"token_unavailable"}
+			return result{state: Failed, code: "stale"}
 		}
 		return p.fcm.push(ctx, device, m)
 	}

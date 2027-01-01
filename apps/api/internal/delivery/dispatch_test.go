@@ -50,7 +50,7 @@ func TestOTPDispatchRecovery(t *testing.T) {
 func TestDeviceRotationDuringDispatch(t *testing.T) {
 	f := setup(t)
 	session := uuid.NewString()
-	f.exec(t, "INSERT INTO sessions(id,actor,expires) VALUES($1,2,now()+interval '1 day')", session)
+	f.exec(t, "INSERT INTO sessions(id,actor,expires) VALUES($1,2,greatest(now(),$2::timestamptz)+interval '1 day')", session, f.now)
 	key := bytes.Repeat([]byte{1}, 32)
 	ids := []string{uuid.NewString(), uuid.NewString()}
 	for _, id := range ids {
@@ -76,12 +76,14 @@ func TestDeviceRotationDuringDispatch(t *testing.T) {
 		return reply(404, `{"error":{"details":[{"@type":"type.googleapis.com/google.firebase.fcm.v1.FcmError","errorCode":"UNREGISTERED"}]}}`), nil
 	})
 	f.Provider = &providers{pool: f.Pool, fcm: push, tokens: box}
-	event := f.emit(t, "booking.done", "booking:1", 2)
+	event := f.emit(t, "booking.done", "booking:2", 2)
 	f.run(t, true)
 	f.assert(t, event, "inbox", "delivered", 1)
 	var count int
-    err=f.Pool.QueryRow(f.ctx,"SELECT count(*) FROM deliveries WHERE event=$1 AND failure_code='unregistered'",event).Scan(&count)
-    if err!=nil || count!=2 {t.Fatalf("unregistered reason count=%d err=%v",count,err)}
+	err = f.Pool.QueryRow(f.ctx, "SELECT count(*) FROM deliveries WHERE event=$1 AND failure_code='unregistered'", event).Scan(&count)
+	if err != nil || count != 2 {
+		t.Fatalf("unregistered reason count=%d err=%v", count, err)
+	}
 	err = f.Pool.QueryRow(f.ctx, `SELECT count(*) FROM devices WHERE session_id=$1 AND disabled_at IS NULL AND token_ref='replacement'`, session).Scan(&count)
 	if err != nil || count != 1 || sends != 2 {
 		t.Fatalf("rotation count=%d sends=%d err=%v", count, sends, err)
@@ -90,4 +92,15 @@ func TestDeviceRotationDuringDispatch(t *testing.T) {
 	if err != nil || count != 1 {
 		t.Fatalf("stale token cleanup count=%d err=%v", count, err)
 	}
+}
+
+func TestSharedQuotaDefersWithoutAttempt(t *testing.T) {
+	f := setup(t)
+	f.Provider = &providers{pool: f.Pool}
+	f.exec(t, "INSERT INTO limits(bucket,hits,until_at) VALUES('delivery/sms',10,now()+interval '1 hour')")
+	id := f.emit(t, "booking.confirmed", "booking:1", 2)
+	f.run(t, true)
+	f.assert(t, id, "inbox", "delivered", 1)
+	f.assert(t, id, "sms", "queued", 0)
+	f.run(t, false)
 }

@@ -1665,6 +1665,8 @@ export interface components {
             redirect?: string;
         };
         Subscription: {
+            /** @description True only for simulated checkout. */
+            synthetic: boolean;
             /** Format: date-time */
             monthEnd?: string;
             /** Format: date-time */

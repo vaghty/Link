@@ -44,27 +44,27 @@ func (s *Server) authorize(ctx context.Context, c *core.Call, d route) error {
 	}
 	unauth := core.Fail(401, "LOGIN_REQUIRED", "ابتدا وارد حساب شو.")
 	session := c.Session
- // In the synthetic fixture only, OTP aliases stand in for admin identities.
- // A privileged session can never be used as an ordinary account, or vice versa.
- admin := d.Role == "admin" && s.AdminOrigin != ""
- if admin {
-  session = c.AdminSession
- }
- if session == "" {
-  return unauth
- }
- query := "select actor from sessions where id=$1 and not admin and revoked_at is null and expires>$2 for share"
- switch {
- case c.Op == "delete_session":
-  query = "select actor from sessions where id=$1 and not admin and expires>$2 for update"
- case admin && c.Op == "delete_admin_session":
-  query = "select actor from sessions where id=$1 and admin and expires>$2 for update"
- case admin:
-  query = `select s.actor from sessions s join admin_identities a on a.actor=s.actor
+	// In the synthetic fixture only, OTP aliases stand in for admin identities.
+	// A privileged session can never be used as an ordinary account, or vice versa.
+	admin := d.Role == "admin" && s.AdminOrigin != ""
+	if admin {
+		session = c.AdminSession
+	}
+	if session == "" {
+		return unauth
+	}
+	query := "select actor from sessions where id=$1 and not admin and revoked_at is null and expires>$2 for share"
+	switch {
+	case c.Op == "delete_session":
+		query = "select actor from sessions where id=$1 and not admin and expires>$2 for update"
+	case admin && c.Op == "delete_admin_session":
+		query = "select actor from sessions where id=$1 and admin and expires>$2 for update"
+	case admin:
+		query = `select s.actor from sessions s join admin_identities a on a.actor=s.actor
    where s.id=$1 and s.admin and a.enabled and s.revoked_at is null and s.expires>$2 for share`
- }
- if err := c.Tx.QueryRow(ctx, query, session, c.Now()).Scan(&c.Actor); err != nil {
-  if errors.Is(err, pgx.ErrNoRows) {
+	}
+	if err := c.Tx.QueryRow(ctx, query, session, c.Now()).Scan(&c.Actor); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return unauth
 		}
 		return err
@@ -72,11 +72,11 @@ func (s *Server) authorize(ctx context.Context, c *core.Call, d route) error {
 	rights := access.New(c.Tx)
 	switch {
 	case admin && c.Op == "delete_admin_session":
-  return nil
- case d.Role == "admin":
-  if permission(c.Op) == "" {
-   return core.Denied()
-  }
+		return nil
+	case d.Role == "admin":
+		if permission(c.Op) == "" {
+			return core.Denied()
+		}
 		_, err := rights.CheckPermission(ctx, access.CheckPermissionParams{Actor: c.Actor, Permission: permission(c.Op)})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return core.Denied()
@@ -102,7 +102,7 @@ func (s *Server) execute(ctx context.Context, c *core.Call, d route) ([]byte, er
 		if attempt == 3 || !errors.As(err, &db) || (db.Code != "40001" && db.Code != "40P01") {
 			c.Permissions = call.Permissions
 			c.Session = call.Session
-   c.AdminSession = call.AdminSession
+			c.AdminSession = call.AdminSession
 			return out, err
 		}
 		select {

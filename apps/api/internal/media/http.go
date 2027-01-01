@@ -10,11 +10,11 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
- "github.com/vaghty/Link/apps/api/internal/core"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/vaghty/Link/apps/api/internal/core"
 )
 
 type store interface {
@@ -61,7 +61,7 @@ func prepare(w http.ResponseWriter, r *http.Request) (string, string, bool) {
 		return "", "", false
 	}
 	session := ""
-	if cookie, err := r.Cookie(core.CookieName(os.Getenv("APP_ORIGIN"),"link_session")); err == nil && len(cookie.Value) == 36 && uuid.Validate(cookie.Value) == nil {
+	if cookie, err := r.Cookie(core.CookieName(os.Getenv("APP_ORIGIN"), "link_session")); err == nil && len(cookie.Value) == 36 && uuid.Validate(cookie.Value) == nil {
 		session = cookie.Value
 	}
 	return id, session, true
@@ -81,7 +81,7 @@ func (h endpoints) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if session == "" || r.Header.Get("Sec-Fetch-Site") == "cross-site" ||
-		(r.Header.Get("Origin") != h.origin && (r.Header.Get("Origin") != "" || strings.HasPrefix(h.origin,"https://"))) {
+		(r.Header.Get("Origin") != h.origin && (r.Header.Get("Origin") != "" || strings.HasPrefix(h.origin, "https://"))) {
 		w.WriteHeader(http.StatusForbidden)
 		return
 	}

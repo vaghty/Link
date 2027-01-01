@@ -15,15 +15,16 @@ import (
 
 type Handler func(context.Context, *Call) (any, error)
 type Call struct {
-	Tx                                                            pgx.Tx
-	Actor, Version                                                int64
-	Offset                                                        int
+	Tx                                                                          pgx.Tx
+	Actor, Version                                                              int64
+	Offset                                                                      int
 	Op, Reason, Session, AdminSession, Intent, Browser, IP, Origin, Permissions string
-	Body                                                          json.RawMessage
-	Params                                                        map[string]string
-	Now                                                           func() time.Time
-	ID                                                            func() string
-	CommitFailure                                                 bool
+	Body                                                                        json.RawMessage
+	Params                                                                      map[string]string
+	Now                                                                         func() time.Time
+	ID                                                                          func() string
+	RealProviders                                                               bool
+	CommitFailure                                                               bool
 }
 
 func (c *Call) Num(k string) int64 { n, _ := strconv.ParseInt(c.Params[k], 10, 64); return n }

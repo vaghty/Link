@@ -133,7 +133,7 @@ export function Feedback({
         {message(error)}
       </p>
       {error instanceof Problem && error.status === 401 ? (
-        <Link href="/verify?next=admin">ورود به مدیریت</Link>
+        <Link href="/admin/login">ورود به مدیریت</Link>
       ) : (
         <Button variant="outline" onClick={retry}>
           تلاش دوباره

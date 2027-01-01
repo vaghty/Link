@@ -38,6 +38,12 @@ export function useFlow<T>(select: (s: Session) => T) {
   return useStore(store, select);
 }
 export function broadcastReset() {
+  // A new login requires fresh consent before this device can be attached again.
+  try {
+    window.localStorage.removeItem("vaghty-device");
+  } catch {
+    /* Storage may be disabled. */
+  }
   window.dispatchEvent(new Event("account-changed"));
 }
 export function Providers({ children }: { children: ReactNode }) {

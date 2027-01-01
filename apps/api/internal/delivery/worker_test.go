@@ -63,6 +63,14 @@ func (f *fixture) assert(t *testing.T, id, channel, want string, wantTries int) 
 		t.Fatalf("%s state=%s tries=%d err=%v", channel, state, tries, err)
 	}
 }
+func (f *fixture) reason(t *testing.T, id, channel, want string) {
+	t.Helper()
+	var reason string
+	err := f.Pool.QueryRow(f.ctx, "SELECT failure_code FROM deliveries WHERE event=$1 AND channel=$2", id, channel).Scan(&reason)
+	if err != nil || reason != want {
+		t.Fatalf("reason=%s err=%v", reason, err)
+	}
+}
 func (f *fixture) call(op string, user int64, id string) (any, error) {
 	var out any
 	err := pgx.BeginFunc(f.ctx, f.Pool, func(tx pgx.Tx) error {
@@ -92,6 +100,7 @@ func TestT13InboxSurvivesSMSFailureAndNoPush(t *testing.T) {
 	f.now = f.now.Add(5 * time.Minute)
 	f.run(t, true)
 	f.assert(t, id, "sms", "failed", 3)
+	f.reason(t, id, "sms", "retry_exhausted")
 	f.run(t, false)
 	if _, err := f.call("post_notifications_event_seen", 3, id); err == nil {
 		t.Fatal("cross-account read accepted")
@@ -147,6 +156,8 @@ func TestT25LeaseRecoveryAndDeviceLogout(t *testing.T) {
 	f.assert(t, id, "inbox", "delivered", 1)
 	f.assert(t, id, "sms", "unknown", 1)
 	f.assert(t, id, "push", "skipped", 0)
+	f.reason(t, id, "push", "stale")
+	f.reason(t, id, "sms", "transport_unknown")
 	f.run(t, false)
 }
 

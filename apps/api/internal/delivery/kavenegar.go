@@ -9,7 +9,7 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
-"time"
+	"time"
 )
 
 type Kavenegar struct {
@@ -71,7 +71,7 @@ func (k *Kavenegar) send(ctx context.Context, method string, form url.Values, mo
 	response, err := k.http.Do(req)
 	if err != nil {
 		// The URL contains the API key. Never return raw HTTP errors.
-		return result{state: Unknown,code:"transport_unknown"}
+		return result{state: Unknown, code: "transport_unknown"}
 	}
 	defer response.Body.Close()
 	var body struct {

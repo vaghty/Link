@@ -1414,6 +1414,10 @@
             "minLength": 1,
             "type": "string"
           },
+          "synthetic": {
+            "description": "True only for simulated checkout.",
+            "type": "boolean"
+          },
           "yearEnd": {
             "format": "date-time",
             "type": "string"
@@ -1421,6 +1425,7 @@
         },
         "required": [
           "status",
+          "synthetic",
           "orders"
         ],
         "type": "object"

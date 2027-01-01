@@ -153,17 +153,18 @@ func adminOrders(ctx context.Context, c *core.Call) (any, error) {
 }
 
 type subscriptionView struct {
-	Status   string     `json:"status"`
-	End      *time.Time `json:"end,omitempty"`
-	GraceEnd *time.Time `json:"graceEnd,omitempty"`
-	MonthEnd time.Time  `json:"monthEnd"`
-	YearEnd  time.Time  `json:"yearEnd"`
-	Orders   []order    `json:"orders"`
+	Synthetic bool       `json:"synthetic"`
+	Status    string     `json:"status"`
+	End       *time.Time `json:"end,omitempty"`
+	GraceEnd  *time.Time `json:"graceEnd,omitempty"`
+	MonthEnd  time.Time  `json:"monthEnd"`
+	YearEnd   time.Time  `json:"yearEnd"`
+	Orders    []order    `json:"orders"`
 }
 
 func subscription(ctx context.Context, c *core.Call) (any, error) {
 	bid := c.Num("bid")
-	var s subscriptionView
+	s := subscriptionView{Synthetic: !c.RealProviders}
 	var suspended bool
 	err := c.Tx.QueryRow(ctx, `SELECT suspended,(SELECT max(ends) FROM grants WHERE bid=$1) FROM businesses WHERE id=$1 AND owner_id=$2 FOR SHARE`, bid, c.Actor).Scan(&suspended, &s.End)
 	if err != nil {

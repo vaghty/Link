@@ -3,6 +3,7 @@ package media
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"os"
 
@@ -44,4 +45,19 @@ func (m minioStore) get(ctx context.Context, bucket, key string) ([]byte, error)
 	}
 	defer obj.Close()
 	return io.ReadAll(io.LimitReader(obj, maxStored+1))
+}
+
+// Ready checks only the two provisioned buckets. Startup never creates storage.
+func Ready(ctx context.Context) error {
+	st, ok := objectStore().(minioStore)
+	if !ok {
+		return errors.New("object storage required")
+	}
+	for _, bucket := range []string{"link-private", "link-public"} {
+		found, err := st.client.BucketExists(ctx, bucket)
+		if err != nil || !found {
+			return errors.New("required bucket unavailable")
+		}
+	}
+	return nil
 }

@@ -5069,6 +5069,7 @@ components:
     Subscription:
       type: object
       properties:
+        synthetic: {type: boolean, description: True only for simulated checkout.}
         monthEnd: {"type": "string", "format": "date-time"}
         yearEnd: {"type": "string", "format": "date-time"}
         status:
@@ -5086,6 +5087,7 @@ components:
             $ref: '#/components/schemas/Order'
       required:
       - status
+      - synthetic
       - orders
       additionalProperties: false
     Notification:
