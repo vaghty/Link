@@ -15,7 +15,7 @@
 | نمونه قابل مرور | [اطلس HTML](docs/design/atlas.html) · [داده صفحات](docs/design/pages.json) · [پرامپت اولیه](docs/design/prompts.json) · [بازطراحی](docs/design/revisions.json) |
 | وب و PWA | [معماری فرانت](docs/frontend.md) · [پیاده‌سازی مدیریت](docs/admin.md) |
 | بک‌اند | [معماری سیستم](docs/architecture.md) · [مشخصات اجرایی و تراکنش‌ها](docs/technical.md) |
-| API | [راهنما و کاربرد](docs/contracts/README.md) · [فهرست ۷۳ عملیات](docs/contracts/index.md) · [OpenAPI و ۵۲ مدل](docs/contracts/openapi.yaml) · [Mock](docs/contracts/mocks.json) |
+| API | [راهنما و کاربرد](docs/contracts/README.md) · [فهرست ۷۵ عملیات](docs/contracts/index.md) · [OpenAPI و ۵۳ مدل](docs/contracts/openapi.yaml) · [Mock](docs/contracts/mocks.json) |
 | داده | [مدل و آزمون](docs/data/README.md) · [SQL](docs/data/schema.sql) · [Seed](docs/data/seed.sql) · [سناریوها](docs/data/scenarios.json) |
 | عملیات | [استقرار و بازگشت](docs/ops/deployment.md) · [امنیت و بازیابی](docs/ops/security.md) · [کارایی، پایش و تحلیل](docs/ops/measurement.md) |
 | اجرا | [نقشه راه](docs/roadmap.md) · [قواعد مشترک](AGENTS.md) · [کیفیت](docs/quality.md) · [۴۸ ردیف شواهد](docs/evidence.csv) |

@@ -2,6 +2,8 @@
 
 | نقش | مسیر | ورودی | خروجی | کاربرد |
 |---|---|---|---|---|
+| public | `POST /admin/login` | AdminLogin | Ack | ورود مستقل مدیر با رمز و رمزساز |
+| admin | `DELETE /admin/session` | - | Ack | خروج از نشست مدیریت |
 | public | `POST /otp` | Phone | Challenge | ارسال کد با محدودیت شماره و دستگاه |
 | public | `POST /verify` | Code | Actor | تأیید چالش و ایجاد نشست بدون ثبت نوبت |
 | user | `DELETE /session` | - | Ack | خروج و قطع پوش همین نشست |

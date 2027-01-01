@@ -13,8 +13,8 @@ import (
 
 func Pool(ctx context.Context) (*pgxpool.Pool, error) {
 	url := os.Getenv("DATABASE_URL")
-	if url == "" || os.Getenv("LINK_MODE") != "synthetic" {
-		return nil, errors.New("synthetic mode and DATABASE_URL required")
+	if url == "" {
+		return nil, errors.New("DATABASE_URL required")
 	}
 	cfg, err := pgxpool.ParseConfig(url)
 	if err != nil {

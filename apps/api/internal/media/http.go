@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+ "github.com/vaghty/Link/apps/api/internal/core"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -60,7 +61,7 @@ func prepare(w http.ResponseWriter, r *http.Request) (string, string, bool) {
 		return "", "", false
 	}
 	session := ""
-	if cookie, err := r.Cookie("link_session"); err == nil && len(cookie.Value) == 36 && uuid.Validate(cookie.Value) == nil {
+	if cookie, err := r.Cookie(core.CookieName(os.Getenv("APP_ORIGIN"),"link_session")); err == nil && len(cookie.Value) == 36 && uuid.Validate(cookie.Value) == nil {
 		session = cookie.Value
 	}
 	return id, session, true
@@ -80,14 +81,14 @@ func (h endpoints) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if session == "" || r.Header.Get("Sec-Fetch-Site") == "cross-site" ||
-		(r.Header.Get("Origin") != "" && r.Header.Get("Origin") != h.origin) {
+		(r.Header.Get("Origin") != h.origin && (r.Header.Get("Origin") != "" || strings.HasPrefix(h.origin,"https://"))) {
 		w.WriteHeader(http.StatusForbidden)
 		return
 	}
 	ctx := r.Context()
 	var f file
 	err := h.db.QueryRow(ctx, `SELECT m.kind,b.mime,b.size FROM media m JOIN blobs b ON b.media_id=m.id
-        JOIN sessions s ON s.id=$2 AND s.actor=m.uploader WHERE m.id=$1 AND NOT m.ready
+        JOIN sessions s ON s.id=$2 AND s.actor=m.uploader AND NOT s.admin WHERE m.id=$1 AND NOT m.ready
         AND s.revoked_at IS NULL AND s.expires>$3 AND b.expires>$3 AND m.object_key LIKE 'pending/%'`,
 		id, session, h.now()).Scan(&f.kind, &f.mime, &f.size)
 	if err != nil {
@@ -145,7 +146,7 @@ const publicFile = `SELECT m.kind,m.object_key,b.mime,b.content FROM media m JOI
     OR (m.kind='service' AND EXISTS(SELECT 1 FROM services s WHERE s.bid=m.bid AND s.image=m.id AND s.active)))`
 
 const signedFile = `SELECT m.kind,m.object_key,b.mime,b.content FROM links l
-    JOIN sessions session ON session.id=l.session_id JOIN media m ON m.id=l.media_id JOIN blobs b ON b.media_id=m.id
+    JOIN sessions session ON session.id=l.session_id AND NOT session.admin JOIN media m ON m.id=l.media_id JOIN blobs b ON b.media_id=m.id
     WHERE l.id=$1 AND m.ready AND l.expires>$2 AND session.id=$3
     AND session.expires>$2 AND session.revoked_at IS NULL AND ` + access
 

@@ -102,7 +102,7 @@ func activeRules(ctx context.Context, c *core.Call) (policy, error) {
 	})
 }
 func Check(ctx context.Context, c *core.Call) error {
-	if len(c.Body) == 0 || strings.Contains(c.Op, "admin_rules") || c.Op == "post_otp" || c.Op == "post_verify" {
+	if len(c.Body) == 0 || strings.Contains(c.Op, "admin_rules") || c.Op == "post_otp" || c.Op == "post_verify" || c.Op == "post_admin_login" {
 		return nil
 	}
 	var q object

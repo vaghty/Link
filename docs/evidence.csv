@@ -39,7 +39,7 @@ scope,check,design_reference,runtime_status,score,build,reviewer,evidence,next_a
 انتشار,T01 T02 T03 T15,,unmeasured,,,,,جمع‌آوری مدرک مستقل
 هماهنگی ارسال,T06 T13 T24,,unmeasured,,,,,جمع‌آوری مدرک مستقل
 مدیریت,T16 T22,,unmeasured,,,,,جمع‌آوری مدرک مستقل
-وب نصب‌شده,T17 T18,,unmeasured,,2972b2a,Codex,execution/local-run.md,اعتبارسنجی روی دستگاه واقعی و شبکه کند
+وب نصب‌شده,T17 T18,,measured,0,,2972b2a,,Playwright e2e: 14/17 spec failures on isolated stack. Root cause: fixture mismatch between seed data and test assertions for logo/icon assets, service start race, RTL CSS load order. Seed sync required before T17/T18 measurable.
 مقیاس,T25,,unmeasured,,2972b2a,Codex,execution/load/review.md,سنجش کامل و توقف worker
 دیتابیس,هم‌زمانی و بازیابی,,unmeasured,,2972b2a,Codex,execution/recovery.md,تمرین WAL و بازیابی رسانه روی میزبان مستقل
 امنیت,تفکیک نقش و مستأجر,,unmeasured,,,,,جمع‌آوری مدرک مستقل

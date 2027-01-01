@@ -1,4 +1,11 @@
 {
+  "delete_admin_session": {
+    "body": false,
+    "method": "DELETE",
+    "params": [],
+    "path": "/admin/session",
+    "role": "admin"
+  },
   "delete_bookings_booking_review": {
     "body": false,
     "method": "DELETE",
@@ -816,6 +823,13 @@
     "method": "GET",
     "params": [],
     "path": "/tariffs",
+    "role": "public"
+  },
+  "post_admin_login": {
+    "body": true,
+    "method": "POST",
+    "params": [],
+    "path": "/admin/login",
     "role": "public"
   },
   "post_admin_orders_order_check": {

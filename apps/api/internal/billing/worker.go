@@ -152,6 +152,11 @@ func (w Worker) persist(ctx context.Context, j job, out result) error {
 			}
 			next := now.Add(delays[j.tries])
 			j.tries++
+			// A checkout still in progress remains usable until a callback
+			// or an explicit check. Transport failures hide the payment URL.
+			if j.state == "pending" && errors.Is(out.err, ErrPending) {
+				return recordState(ctx, tx, j, now, "pending", "pending", &next, "in_progress")
+			}
 			return recordState(ctx, tx, j, now, "checking", "checking", &next, "uncertain")
 		case out.proof.Attempt != current || strings.TrimSpace(out.proof.Ref) == "" || out.proof.VerifiedAt.IsZero() || out.proof.VerifiedAt.After(now):
 			return recordState(ctx, tx, j, now, "review", "review", nil, "mismatch")

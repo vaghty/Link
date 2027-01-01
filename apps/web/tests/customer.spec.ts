@@ -34,7 +34,7 @@ async function evidence(page: Page, id: string) {
     });
   }
 }
-async function login(page: Page, mobile = "۰۹۰۰۰۰۰۰۹۰۲") {
+async function login(page: Page, mobile = "۰۹۰۰۰۰۰۰۰۰۲") {
   await page.getByLabel("شماره همراه").fill(mobile);
   await page.getByRole("button", { name: "ارسال کد", exact: true }).click();
   await page.getByLabel(/کد پنج/).waitFor();
@@ -103,7 +103,7 @@ test("T04 T14 request requires explicit submission and keeps private answers off
   await evidence(page, "09");
   await field.fill("آزمون فرم");
   await page.getByRole("button", { name: "مرور پاسخ‌ها" }).click();
-  await login(page, "۰۹۰۰۰۰۰۰۹۰۳");
+  await login(page, "۰۹۰۰۰۰۰۰۰۰۳");
   await page.getByRole("button", { name: "ارسال درخواست" }).waitFor();
   expect(decodeURIComponent(page.url())).not.toContain("آزمون");
   await page.getByRole("button", { name: "ارسال درخواست" }).click();

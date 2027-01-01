@@ -13,6 +13,7 @@ import (
 func Handlers() map[string]core.Handler {
 	return map[string]core.Handler{
 		"post_otp": otp, "post_verify": verify, "delete_session": logout,
+		"post_admin_login": disabledAdmin, "delete_admin_session": disabledAdmin,
 		"put_devices_device": device, "delete_devices_device": device,
 		"get_pages_slug": page, "get_owner_bid_preview": page,
 		"get_pages_slug_posts": page, "get_pages_slug_reviews": page,

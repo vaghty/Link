@@ -38,6 +38,32 @@
         ],
         "type": "object"
       },
+      "AdminLogin": {
+        "additionalProperties": false,
+        "properties": {
+          "login": {
+            "pattern": "^[a-z0-9._-]{1,128}$",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 72,
+            "minLength": 12,
+            "type": "string",
+            "writeOnly": true
+          },
+          "totp": {
+            "pattern": "^[0-9]{6}$",
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "login",
+          "password",
+          "totp"
+        ],
+        "type": "object"
+      },
       "Audit": {
         "additionalProperties": false,
         "properties": {
@@ -1563,6 +1589,9 @@
         ],
         "type": "object"
       },
+      "delete_admin_session_output": {
+        "$ref": "#/components/schemas/Ack"
+      },
       "delete_bookings_booking_review_output": {
         "$ref": "#/components/schemas/Ack"
       },
@@ -1724,6 +1753,12 @@
           "$ref": "#/components/schemas/Tariff"
         },
         "type": "array"
+      },
+      "post_admin_login_input": {
+        "$ref": "#/components/schemas/AdminLogin"
+      },
+      "post_admin_login_output": {
+        "$ref": "#/components/schemas/Ack"
       },
       "post_admin_orders_order_check_input": {
         "$ref": "#/components/schemas/Reason"
@@ -1943,9 +1978,14 @@
       }
     },
     "securitySchemes": {
+      "adminSession": {
+        "in": "cookie",
+        "name": "__Host-link_admin",
+        "type": "apiKey"
+      },
       "session": {
         "in": "cookie",
-        "name": "__Host-vaghty",
+        "name": "__Host-link_session",
         "type": "apiKey"
       }
     }

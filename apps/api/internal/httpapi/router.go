@@ -50,6 +50,8 @@ type Server struct {
 	Now      func() time.Time
 	ID       func() string
 	Origin   string
+ AdminOrigin string // Set only for the independent HTTPS admin origin.
+ Dependencies func(context.Context) error
 	Handlers map[string]core.Handler
 	Rate     func(context.Context, *core.Call) error
 }
@@ -81,7 +83,7 @@ func (s *Server) Router() chi.Router {
 		ctx, cancel := context.WithTimeout(r.Context(), time.Second)
 		defer cancel()
 		var n int
-		if err := s.Pool.QueryRow(ctx, "select max(version_id) from public.goose_db_version where is_applied").Scan(&n); err != nil || n < 4 {
+		if err := s.Pool.QueryRow(ctx, "select max(version_id) from public.goose_db_version where is_applied").Scan(&n); err != nil || n < 6 || (s.Dependencies != nil && s.Dependencies(ctx) != nil) {
 			w.WriteHeader(503)
 			return
 		}
@@ -115,13 +117,19 @@ func cookie(r *http.Request, name string) string {
 func validUUID(v string) bool { return len(v) == 36 && uuid.Validate(v) == nil }
 func (s *Server) parse(r *http.Request, d route, c *core.Call) error {
 	c.IP, _, _ = net.SplitHostPort(r.RemoteAddr)
-	c.Session = cookie(r, "link_session")
-	c.Browser = cookie(r, "link_browser")
+	origin := s.Origin
+ if s.AdminOrigin != "" && (d.Role == "admin" || c.Op == "post_admin_login") {
+  origin = s.AdminOrigin
+ }
+ c.Origin = origin
+ c.Session = cookie(r, core.CookieName(origin,"link_session"))
+ c.AdminSession = cookie(r, core.CookieName(origin,"link_admin"))
+ c.Browser = cookie(r, core.CookieName(origin,"link_browser"))
 	if c.Browser == "" {
 		c.Browser = c.ID()
 	}
 	if r.Method != "GET" {
-		if origin := r.Header.Get("Origin"); origin != "" && origin != s.Origin {
+		if from := r.Header.Get("Origin"); from != origin && (from != "" || s.AdminOrigin != "") {
 			return core.Denied()
 		}
 		if r.Header.Get("Sec-Fetch-Site") == "cross-site" {
@@ -266,7 +274,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, d route, op strin
 	c := &core.Call{Op: op, Params: map[string]string{}, Now: s.Now, ID: s.ID, Version: -1, Origin: s.Origin}
 	err := s.parse(r, d, c)
 	var body []byte
-	if err == nil && s.Rate != nil && (op == "post_otp" || op == "post_verify") {
+	if err == nil && s.Rate != nil && (op == "post_otp" || op == "post_verify" || op == "post_admin_login") {
 		err = s.Rate(r.Context(), c)
 	}
 	if err == nil {
@@ -293,11 +301,15 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, d route, op strin
 		return
 	}
 	set := func(name, value string, ttl int) {
-		http.SetCookie(w, &http.Cookie{Name: name, Value: value, HttpOnly: true, Secure: strings.HasPrefix(s.Origin, "https://"), Path: "/", SameSite: http.SameSiteLaxMode, MaxAge: ttl})
+		http.SetCookie(w, &http.Cookie{Name: core.CookieName(c.Origin,name), Value: value, HttpOnly: true, Secure: strings.HasPrefix(c.Origin, "https://"), Path: "/", SameSite: http.SameSiteLaxMode, MaxAge: ttl})
 	}
 	switch op {
-	case "post_otp":
-		set("link_browser", c.Browser, 600)
+	case "post_admin_login":
+  set("link_admin", c.AdminSession, 1800)
+ case "delete_admin_session":
+  set("link_admin", "", -1)
+ case "post_otp":
+  set("link_browser", c.Browser, 600)
 	case "post_verify":
 		set("link_session", c.Session, 86400)
 	case "delete_session":

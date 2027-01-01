@@ -255,3 +255,62 @@ func TestT15T19T20GraceAndSuspension(t *testing.T) {
 		t.Fatalf("old booking changed %v %d", err, count)
 	}
 }
+
+func TestT23CallbackFencesInFlightInquiry(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	o := f.checkout(t, "vandar")
+	f.exec(t, "UPDATE attempts SET next_check=$2 WHERE order_id=$1", o.ID, f.now)
+	j, err := f.claim(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	router := chi.NewRouter()
+	router.Get("/callbacks/{gateway}", Callback(f.Pool, f.Now))
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, httptest.NewRequest("GET", "/callbacks/vandar?payment_status=OK&token="+j.ProviderID, nil))
+	if response.Code != 303 {
+		t.Fatal(response.Code)
+	}
+	if err = f.persist(ctx, j, result{err: ErrPending}); err != nil {
+		t.Fatal(err)
+	}
+	f.assertEffects(t, o, "checking", 0)
+	f.run(t)
+	f.assertEffects(t, o, "paid", 1)
+}
+
+func TestT12SettlementRollbackAndRetry(t *testing.T) {
+	f := newFixture(t)
+	o := f.checkout(t, "zarinpal")
+	f.must(t, "post_orders_order_check", 1, map[string]string{"order": o.ID}, "")
+	f.exec(t, "ALTER TABLE outbox ADD CONSTRAINT reject_extension CHECK(topic <> 'subscription.extended') NOT VALID")
+	if worked, err := f.RunOnce(context.Background()); !worked || err == nil {
+		t.Fatal("expected outbox failure")
+	}
+	f.assertEffects(t, o, "checking", 0)
+	f.exec(t, "ALTER TABLE outbox DROP CONSTRAINT reject_extension")
+	f.now = f.now.Add(31 * time.Second)
+	f.run(t)
+	f.assertEffects(t, o, "paid", 1)
+}
+
+func TestT12RejectedCheckoutAllowsExplicitRetry(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+	o := f.checkout(t, "vandar")
+	f.must(t, "post_orders_order_check", 1, map[string]string{"order": o.ID}, "")
+	j, err := f.claim(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = f.persist(ctx, j, result{err: ErrRejected}); err != nil {
+		t.Fatal(err)
+	}
+	f.assertEffects(t, o, "failed", 0)
+	retry := f.checkout(t, "zarinpal")
+	if retry.ID == o.ID {
+		t.Fatal("reused rejected order")
+	}
+	f.assertEffects(t, retry, "pending", 0)
+}

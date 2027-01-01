@@ -18,14 +18,15 @@ func Callback(pool *pgxpool.Pool, now func() time.Time) http.HandlerFunc {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		gateway := chi.URLParam(r, "gateway")
 		q := r.URL.Query()
-		var token, status string
+		var tokenKey, statusKey string
 		switch gateway {
 		case "vandar":
-			token, status = q.Get("token"), q.Get("payment_status")
+			tokenKey, statusKey = "token", "payment_status"
 		case "zarinpal":
-			token, status = q.Get("Authority"), q.Get("Status")
+			tokenKey, statusKey = "Authority", "Status"
 		}
-		if token == "" || len(token) > 512 {
+		token, status := q.Get(tokenKey), q.Get(statusKey)
+		if !authority.MatchString(token) || len(q[tokenKey]) != 1 || len(q[statusKey]) > 1 {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
@@ -41,8 +42,9 @@ func Callback(pool *pgxpool.Pool, now func() time.Time) http.HandlerFunc {
 			if err != nil {
 				return err
 			}
-			tag, err := tx.Exec(ctx, `UPDATE attempts SET next_check=$3,state=$4,updated_at=$3
-                WHERE gateway=$1 AND provider_id=$2 AND state='pending' AND lease_id IS NULL`, gateway, token, now(), state)
+			// Fence an in-flight background inquiry so a return cannot be lost.
+			tag, err := tx.Exec(ctx, `UPDATE attempts SET next_check=$3,state=$4,updated_at=$3,lease_id=NULL,lease_until=NULL
+                WHERE gateway=$1 AND provider_id=$2 AND state='pending'`, gateway, token, now(), state)
 			if err != nil || tag.RowsAffected() == 0 {
 				return err
 			}

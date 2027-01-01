@@ -13,7 +13,7 @@ counts = (
     (docs / "data/schema.sql").read_text().count("CREATE TABLE "), len(set(cases)), len(rows)
 )
 print("phases, views, operations, models, reference tables, scenarios, evidence", counts)
-assert counts == (14,32,73,52,28,27,48)
+assert counts == (14,32,75,53,28,27,48)
 with (docs / "execution/weights.csv").open("w") as f:
     writer = csv.writer(f, lineterminator="\n")
     writer.writerow(["scope","correctness30","recovery20","ux15","privacy15","performance10","operations10"])

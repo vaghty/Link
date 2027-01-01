@@ -18,7 +18,7 @@ type Call struct {
 	Tx                                                            pgx.Tx
 	Actor, Version                                                int64
 	Offset                                                        int
-	Op, Reason, Session, Intent, Browser, IP, Origin, Permissions string
+	Op, Reason, Session, AdminSession, Intent, Browser, IP, Origin, Permissions string
 	Body                                                          json.RawMessage
 	Params                                                        map[string]string
 	Now                                                           func() time.Time
